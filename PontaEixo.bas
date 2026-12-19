@@ -41,6 +41,7 @@ Public Const PERFIL_DIN5480 As Long = 9       ' estriado de evolvente
 Public Const PERFIL_DIN748 As Long = 10       ' ponta cilíndrica / cônica 1:10
 Public Const PERFIL_ORING As Long = 11        ' canal de o-ring (IS 9975 / ISO 3601)
 Public Const PERFIL_GAXETA As Long = 12       ' alojamento de gaxeta (ISO 5597)
+Public Const PERFIL_CHAVETA As Long = 13      ' rasgo de chaveta (DIN 6885-1)
 
 ' Janela de edição. A variável global mantém a página viva depois que
 ' swmEditDefinition retorna.
@@ -78,6 +79,10 @@ End Type
 ' T1 = d2 do o-ring no modo manual; L = distância da ponta ao canal radial.
 ' Gaxeta: Forma 0/1/2 = comprimento L1 curto / L2 médio / L3 longo;
 ' Z = 0 menor S, 1 maior S; manual: Prof = S e M = L; L = distância da ponta.
+' Fase 6, rasgo de chaveta: Forma 0 = fechado a uma distância C da ponta,
+' 1 = fechado no meio da face, 2 = aberto na ponta (no cubo o rasgo sempre
+' sai na ponta); L = comprimento (0 = preferido perto de 1,5 x d), no cubo
+' só vale com Passante = 0; manual: M = largura b e Prof = profundidade t.
 
 ' Para empacotar dois Long num Double (CreateBsplineCurve)
 Private Type DuasLong
@@ -460,6 +465,8 @@ Public Function CalcularPonta(swFace As SldWorks.Face2, swPonta As SldWorks.Face
             msg = CalcularORing(p, g, d, disp)
         Case PERFIL_GAXETA
             msg = CalcularGaxeta(p, g, d, disp)
+        Case PERFIL_CHAVETA
+            msg = CalcularChaveta(p, g, d, disp)
         Case Else
             msg = "Perfil desconhecido (" & p.Perfil & ")."
     End Select
@@ -922,6 +929,67 @@ Private Function CalcularGaxeta(p As ParamsPonta, g As GeoPonta, ByVal d As Doub
     g.Designacao = nome
 End Function
 
+' Rasgo de chaveta DIN 6885-1. Eixo: forma A (pontas arredondadas), fechado a
+' uma distância a da ponta (Forma 0), no meio da face (1) ou aberto na ponta
+' (2, só a ponta de dentro arredondada). Cubo: sai na face da ponta e vai até
+' o fim do furo (passante) ou até L.
+Private Function CalcularChaveta(p As ParamsPonta, g As GeoPonta, ByVal d As Double, ByVal disp As Double) As String
+    Dim i As Long, v As Variant, b As Double, h As Double, t As Double, lMin As Double, lMax As Double
+    Dim L As Double, a As Double, livre As Double, nome As String, f As Long
+    f = p.Forma: If f < 0 Or f > 2 Then f = 0
+    lMax = 1000
+    If p.Modo = 0 Then
+        i = IndiceDIN6885(d)
+        If i < 0 Then CalcularChaveta = "Ø" & Fmt(d) & " fora da faixa da DIN 6885 (acima de 6 até 500 mm).": Exit Function
+        v = LinhaDIN6885(i)
+        b = v(2): h = v(3): lMin = v(6): lMax = v(7)
+        If g.EhCubo Then t = v(5) Else t = v(4)
+    Else
+        b = p.M: t = p.Prof
+        If b <= 0 Or t <= 0 Then CalcularChaveta = "Modo manual: informe a largura b e a profundidade t.": Exit Function
+    End If
+    If b >= d - 0.001 Then CalcularChaveta = "Rasgo mais largo que o diâmetro.": Exit Function
+    If Not g.EhCubo And t >= d / 2 - 0.001 Then CalcularChaveta = "Profundidade maior que o raio do eixo.": Exit Function
+    g.BW = b * MM: g.T1 = t * MM: g.Forma = f
+
+    If g.EhCubo Then
+        g.Passante = (p.Passante <> 0 Or p.L <= 0)
+        If g.Passante Then L = disp Else L = p.L
+        If L > disp + 0.001 Then
+            CalcularChaveta = "Rasgo de " & Fmt(L) & " mm não cabe no furo (" & Fmt(disp) & " mm a partir da ponta)."
+            Exit Function
+        End If
+        g.AP = 0: g.L = L * MM: g.Forma = 2
+        If p.Modo = 0 Then nome = "Rasgo cubo DIN 6885 - " Else nome = "Rasgo cubo - "
+        nome = nome & Fmt(b) & " x " & Fmt(t)
+        If Not g.Passante Then nome = nome & " x " & Fmt(L)
+    Else
+        g.Passante = False
+        If f = 0 Then a = p.C Else a = 0
+        If a < 0 Then CalcularChaveta = "A distância da ponta não pode ser negativa.": Exit Function
+        livre = disp - a
+        If p.L > 0 Then L = p.L Else L = ComprimentoChaveta(d, b, lMin, lMax, livre)
+        If L <= 0 Then
+            CalcularChaveta = "Nenhum comprimento preferido cabe na face (" & Fmt(livre) & " mm livres)."
+            Exit Function
+        End If
+        If L < b - 0.001 Then CalcularChaveta = "Comprimento menor que a largura do rasgo.": Exit Function
+        If L > livre + 0.001 Then
+            CalcularChaveta = "Rasgo de " & Fmt(L) & " mm não cabe (" & Fmt(livre) & " mm livres na face)."
+            Exit Function
+        End If
+        If f = 1 Then a = (disp - L) / 2
+        g.AP = a * MM: g.L = L * MM
+        If p.Modo = 0 Then
+            nome = "Rasgo DIN 6885 A - " & Fmt(b) & " x " & Fmt(h) & " x " & Fmt(L)
+        Else
+            nome = "Rasgo " & Fmt(b) & " x " & Fmt(L) & " prof " & Fmt(t)
+        End If
+        If f = 2 Then nome = nome & " (aberto)"
+    End If
+    g.Designacao = nome
+End Function
+
 ' Mede a extensão da face ao longo do eixo projetando centros de arestas
 ' circulares e vértices.
 Private Function ExtensaoAxial(swFace As SldWorks.Face2, o0() As Double, eixo() As Double, _
@@ -1192,6 +1260,11 @@ Public Function ConstruirFerramentas(swApp As SldWorks.SldWorks, g As GeoPonta) 
                 Set lst(0) = Diferenca(CilS(swMod, g, g.AP, g.AP + g.MW, g.R + FOLGA), _
                                        CilS(swMod, g, g.AP - FOLGA, g.AP + g.MW + FOLGA, g.DF))
             End If
+            If lst(0) Is Nothing Then Exit Function
+
+        Case PERFIL_CHAVETA
+            ReDim lst(0)
+            Set lst(0) = FerramentaChaveta(swMod, swMath, g)
             If lst(0) Is Nothing Then Exit Function
 
         Case PERFIL_QUADRADO, PERFIL_SEXTAVADO, PERFIL_DOIS_PLANOS
@@ -1716,6 +1789,58 @@ Private Function Arr9(b() As Double, e() As Double, ByVal r0 As Double, ByVal r1
 End Function
 
 ' Folha plana limitada pelas curvas, extrudada ao longo da normal do plano
+' Rasgo de chaveta: folha plana perpendicular a U com o contorno do rasgo
+' (s ao longo do eixo, y ao longo de V), extrudada na direção radial. No eixo
+' a folha fica fora do cilindro e desce t1; no cubo fica dentro do furo, na
+' corda de largura b, e sobe até R + t2.
+Private Function FerramentaChaveta(swMod As SldWorks.Modeler, swMath As SldWorks.MathUtility, _
+                                   g As GeoPonta) As SldWorks.Body2
+    Dim hw As Double, rp As Double, compr As Double, s1 As Double, s2 As Double
+    Dim crv() As SldWorks.Curve, mU() As Double, nrm() As Double, raiz() As Double
+    Dim a1() As Double, a2() As Double, b1() As Double, b2() As Double, c1() As Double, c2() As Double
+    hw = g.BW / 2: mU = VScl(g.U, -1)
+    If g.EhCubo Then
+        rp = Sqr(g.R * g.R - hw * hw) - FOLGA
+        nrm = g.U: compr = g.R + g.T1 - rp
+        s1 = -FOLGA
+        If g.Passante Then s2 = g.Disp + FOLGA Else s2 = g.L
+    Else
+        rp = g.R + FOLGA
+        nrm = mU: compr = FOLGA + g.T1
+        s2 = g.AP + g.L - hw                       ' centro do arco de dentro
+        If g.Forma = 2 Then s1 = -FOLGA Else s1 = g.AP + hw
+    End If
+    a1 = Q(g, s1, rp, -hw): a2 = Q(g, s2, rp, -hw)
+    b1 = Q(g, s1, rp, hw): b2 = Q(g, s2, rp, hw)
+    c1 = Q(g, s1, rp, 0): c2 = Q(g, s2, rp, 0)
+    ' arcos em torno de -U: de -V passando por +W até +V (e o inverso)
+    If g.EhCubo Then
+        ReDim crv(3)
+        Set crv(0) = Linha(swMod, a1, a2)
+        Set crv(1) = Linha(swMod, a2, b2)
+        Set crv(2) = Linha(swMod, b2, b1)
+        Set crv(3) = Linha(swMod, b1, a1)
+    ElseIf g.Forma = 2 Then
+        ReDim crv(3)
+        Set crv(0) = Linha(swMod, a1, a2)
+        Set crv(1) = Arco(swMod, c2, mU, hw, a2, b2)
+        Set crv(2) = Linha(swMod, b2, b1)
+        Set crv(3) = Linha(swMod, b1, a1)
+    ElseIf s2 - s1 < TOLM Then
+        ReDim crv(1)                               ' L = b: furo redondo
+        Set crv(0) = Arco(swMod, c1, mU, hw, a1, b1)
+        Set crv(1) = Arco(swMod, c1, mU, hw, b1, a1)
+    Else
+        ReDim crv(3)
+        Set crv(0) = Linha(swMod, a1, a2)
+        Set crv(1) = Arco(swMod, c2, mU, hw, a2, b2)
+        Set crv(2) = Linha(swMod, b2, b1)
+        Set crv(3) = Arco(swMod, c1, mU, hw, b1, a1)
+    End If
+    raiz = Q(g, (s1 + s2) / 2, rp, 0)
+    Set FerramentaChaveta = Extrudar(swMod, swMath, crv, raiz, nrm, g.W, compr)
+End Function
+
 Private Function Extrudar(swMod As SldWorks.Modeler, swMath As SldWorks.MathUtility, crv() As SldWorks.Curve, _
                           raiz() As Double, normal() As Double, refDir() As Double, ByVal compr As Double) As SldWorks.Body2
     Dim swSurf As SldWorks.Surface, swSheet As SldWorks.Body2, vCurvas As Variant, i As Long

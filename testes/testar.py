@@ -286,6 +286,19 @@ CASOS = [
     dict(nome="Gaxeta manual no furo", peca=("cubo", 40, 60, 30), pedido=dict(perfil=12, modo=1, prof=5, m=6.3),
          furo=True, canal={40: ("rad", 25, 6.3, 0.3), 45: ("rad", 27.5, 6.3, 0.3)}, novo_d=45,
          nome_feat="Alojamento p/ gaxeta - Ø50 x 6,3", editar=dict(l=10)),
+    # ---- fase 6 ----
+    dict(nome="Rasgo DIN 6885 no eixo", peca=("eixo", 25, 60), pedido=dict(perfil=13, c=5),
+         chaveta={25: ("fech", 8, 4, 36), 32: ("fech", 10, 5, 50)}, novo_d=32,
+         nome_feat="Rasgo DIN 6885 A - 8 x 7 x 36", editar=dict(forma=2)),
+    dict(nome="Rasgo DIN 6885 aberto na ponta", peca=("eixo", 40, 80), pedido=dict(perfil=13, forma=2, angulo=30),
+         chaveta={40: ("aberto", 12, 5, 63), 45: ("aberto", 14, 5.5, 70)}, novo_d=45,
+         nome_feat="Rasgo DIN 6885 A - 12 x 8 x 63 (aberto)", editar=dict(forma=1)),
+    dict(nome="Rasgo manual no meio da face", peca=("eixo", 20, 50), pedido=dict(perfil=13, forma=1, modo=1, m=6, prof=3, l=20),
+         chaveta={20: ("fech", 6, 3, 20), 24: ("fech", 6, 3, 20)}, novo_d=24,
+         nome_feat="Rasgo 6 x 20 prof 3", editar=dict(modo=0, l=0)),
+    dict(nome="Rasgo DIN 6885 no furo", peca=("cubo", 30, 60, 30), pedido=dict(perfil=13),
+         furo=True, chaveta={30: ("cubo", 8, 3.3, 30), 35: ("cubo", 10, 3.3, 30)}, novo_d=35,
+         nome_feat="Rasgo cubo DIN 6885 - 8 x 3,3", editar=dict(modo=1, m=10, prof=4, passante=0, l=20)),
 ]
 
 XB = (10 - 3 * math.pi) / (12 - 3 * math.pi)     # centróide do canto de raio r (fração de r)
@@ -375,9 +388,27 @@ def vol_centro(d, DA, t, DB):
         return 0, max(0, d / 2 - (x - t) * t59)
     return integra(fn, 0, t + (d / 2) / t59)
 
+def vol_chaveta(R, spec, n=200000):
+    """Rasgo: integra na largura y a profundidade (do cilindro ao fundo) vezes o
+    comprimento do contorno naquela linha (pontas arredondadas de raio b/2)."""
+    tipo, b, t, L = spec
+    hw = b / 2; h = b / n; v = 0.0
+    for i in range(n):
+        y = -hw + (i + 0.5) * h
+        c = math.sqrt(R * R - y * y); q = math.sqrt(hw * hw - y * y)
+        if tipo == "cubo":
+            v += (R + t - c) * L * h
+        elif tipo == "aberto":
+            v += (c - (R - t)) * (L - hw + q) * h
+        else:
+            v += (c - (R - t)) * (L - b + 2 * q) * h
+    return v
+
 def esperado(caso, d, s=None, e2=None):
     """Volume removido esperado (mm³), ou None quando não há fórmula simples."""
     R = d / 2
+    if "chaveta" in caso:
+        return vol_chaveta(R, caso["chaveta"][d])
     if "estria" in caso:
         e = caso["estria"][d]
         if e[0] == "iso14": return vol_iso14(R, caso.get("furo"), *e[1:])

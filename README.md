@@ -9,7 +9,8 @@ Macro feature em VBA para SOLIDWORKS. Ela gera na ponta de um eixo, ou no furo d
 - **canal para anel elástico DIN 471/472**, **alívio de retífica DIN 509** e **furo de centro DIN 332-1**;
 - **estriado reto ISO 14** e **estriado de evolvente DIN 5480**;
 - **ponta de eixo DIN 748** e **cônica 1:10**;
-- **canal de o-ring** (série métrica ISO 3601 / DIN 3771, radial ou na face) e **alojamento de gaxeta ISO 5597**.
+- **canal de o-ring** (série métrica ISO 3601 / DIN 3771, radial ou na face) e **alojamento de gaxeta ISO 5597**;
+- **rasgo de chaveta DIN 6885-1**, medido a partir da face da ponta (fechado, no meio da face ou aberto na ponta) ou no furo do cubo.
 
 As tabelas vêm de fontes públicas, citadas no código e no Leiame.
 

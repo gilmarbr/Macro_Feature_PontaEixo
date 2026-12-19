@@ -989,3 +989,74 @@ Public Function RaioISO5597(ByVal S As Double) As Double
         If S >= v(1) - TOL And v(6) > RaioISO5597 Then RaioISO5597 = v(6)
     Next
 End Function
+'==============================================================================
+' FASE 6 - Rasgo de chaveta paralela DIN 6885-1 (forma A, extremidades
+' arredondadas no eixo)
+'
+' Fonte: IS 2048:1983 "Specification for parallel keys and keyways",
+' equivalente à DIN 6885-1 / ISO 773 (mesmas medidas):
+'   https://law.resource.org/pub/in/bis/S01/is.2048.1983.pdf
+'   Tabela 3 (PDF p. 8): faixa do Ø d do eixo, chaveta b x h, profundidade
+'                        t1 no eixo e t2 no cubo;
+'   Tabela 1 (PDF p. 6): faixa de comprimentos l da chaveta para cada b;
+'   Tabela 4 (PDF p. 9): comprimentos preferidos.
+' Até d = 230 os valores são os mesmos da tabela DIN6885.bas da macro Rasgo
+' de chaveta; a IS 2048 continua até d = 500.
+'==============================================================================
+
+' d acima de, d até, b, h, t1, t2, l mín, l máx (mm)
+Private Function DadosDIN6885() As String
+    DadosDIN6885 = _
+              "6 8 2 2 1.2 1 6 20;8 10 3 3 1.8 1.4 6 36;10 12 4 4 2.5 1.8 8 45;12 17 5 5 3 2.3 10 56;" & _
+              "17 22 6 6 3.5 2.8 14 70;22 30 8 7 4 3.3 18 90;30 38 10 8 5 3.3 22 110;38 44 12 8 5 3.3 28 140;" & _
+              "44 50 14 9 5.5 3.8 36 160;50 58 16 10 6 4.3 45 180;58 65 18 11 7 4.4 50 200;65 75 20 12 7.5 4.9 56 220;" & _
+              "75 85 22 14 9 5.4 63 250;85 95 25 14 9 5.4 70 280;95 110 28 16 10 6.4 80 320;110 130 32 18 11 7.4 90 360;" & _
+              "130 150 36 20 12 8.4 100 400;150 170 40 22 13 9.4 110 400;170 200 45 25 15 10.4 125 400;200 230 50 28 17 11.4 140 400;" & _
+              "230 260 56 32 20 12.4 160 400;260 290 63 32 20 12.4 180 400;290 330 70 36 22 14.4 200 400;330 380 80 40 25 15.4 220 400;" & _
+              "380 440 90 45 28 17.4 250 400;440 500 100 50 31 19.5 280 400"
+End Function
+
+Public Function NumDIN6885() As Long
+    NumDIN6885 = 26
+End Function
+
+' Linha i (0 a NumDIN6885 - 1): d de, d até, b, h, t1, t2, l mín, l máx
+Public Function LinhaDIN6885(ByVal i As Long) As Variant
+    LinhaDIN6885 = LinhaTexto(DadosDIN6885(), i)
+End Function
+
+' Linha cuja faixa contém d (acima de / até); -1 fora de 6 < d <= 500
+Public Function IndiceDIN6885(ByVal d As Double) As Long
+    Dim i As Long, v As Variant
+    IndiceDIN6885 = -1
+    For i = 0 To NumDIN6885() - 1
+        v = LinhaDIN6885(i)
+        If d > v(0) + TOL And d <= v(1) + TOL Then IndiceDIN6885 = i: Exit Function
+    Next
+End Function
+
+' Comprimentos preferidos da chaveta (tabela 4)
+Public Function ComprimentosDIN6885() As Variant
+    ComprimentosDIN6885 = Array(6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32, 36, 40, 45, 50, 56, 63, _
+                                70, 80, 90, 100, 110, 125, 140, 160, 180, 200, 220, 250, 280, 320, 360, 400)
+End Function
+
+' Comprimento preferido mais perto de 1,5 x d que caiba em disp, dentro da
+' faixa l mín a l máx da largura b. Se nenhum couber na faixa, aceita o maior
+' preferido >= b que caiba (como a macro Rasgo de chaveta). 0 = nenhum cabe.
+Public Function ComprimentoChaveta(ByVal d As Double, ByVal b As Double, ByVal lMin As Double, _
+                                   ByVal lMax As Double, ByVal disp As Double) As Double
+    Dim v As Variant, i As Long, alvo As Double, melhor As Double, maior As Double
+    v = ComprimentosDIN6885()
+    alvo = 1.5 * d
+    For i = 0 To UBound(v)
+        If v(i) >= b - TOL And v(i) <= disp + TOL Then
+            If v(i) > maior Then maior = v(i)
+            If v(i) >= lMin - TOL And v(i) <= lMax + TOL Then
+                If melhor = 0 Or Abs(v(i) - alvo) < Abs(melhor - alvo) Then melhor = v(i)
+            End If
+        End If
+    Next
+    If melhor = 0 Then melhor = maior
+    ComprimentoChaveta = melhor
+End Function

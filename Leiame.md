@@ -19,8 +19,9 @@ Macro feature para SOLIDWORKS, escrita em VBA. Ela gera na ponta de um eixo, ou 
 | **Ponta DIN 748 / cônica 1:10** (ISO/R 775, séries longa e curta) | cilíndrica: rebaixo para Ø d1 por l1; cônica: cone 1:10 de Ø d1 por l2, com ou sem pino roscado d3 × l3 | (só no eixo) |
 | **Canal de o-ring** (série métrica ISO 3601-1 / DIN 3771, seções 1,80 a 7,00) | canal de pistão Ø d3 × b1, com raio r1 no fundo; ou canal axial na face da ponta | canal de haste Ø d6 × b1; ou canal axial na face |
 | **Alojamento de gaxeta ISO 5597** (vedação de pistão de simples efeito) | alojamento S × L pela tabela de pistões (comprimento curto, médio ou longo) | alojamento com S e L informados |
+| **Rasgo de chaveta DIN 6885-1** (chaveta paralela, Ø acima de 6 até 500) | rasgo b × t1 de pontas arredondadas (forma A): fechado a uma distância a da face da ponta, no meio da face ou aberto na ponta | rasgo b × t2 saindo na face da ponta, passante ou por L |
 
-As linhas até o raio são a **fase 1**; canal, alívio e centro, a **fase 2**; os estriados, a **fase 3**; a ponta DIN 748, a **fase 4**; o-ring e gaxeta, a **fase 5** de uma família de macros de pontas de eixo. Os perfis poligonais DIN 32711/32712 não foram feitos (ver Limitações).
+As linhas até o raio são a **fase 1**; canal, alívio e centro, a **fase 2**; os estriados, a **fase 3**; a ponta DIN 748, a **fase 4**; o-ring e gaxeta, a **fase 5**; o rasgo de chaveta, a **fase 6** de uma família de macros de pontas de eixo. Os perfis poligonais DIN 32711/32712 não foram feitos (ver Limitações).
 
 Como no [Rasgo de chaveta](https://github.com/gilmarbr/Macro_Feature_Chaveta), o resultado é uma **feature de verdade** no FeatureManager, com ícone próprio. A feature:
 
@@ -38,10 +39,10 @@ A janela lateral (PropertyManager) escolhe o perfil numa lista. Ela mostra uma f
 | `Inserir.bas` | Módulo de entrada |
 | `PontaEixo.bas` | Callbacks da feature e geometria |
 | `PaginaPonta.cls` | Janela do PropertyManager |
-| `Normas.bas` | Tabelas DIN 79, série de medidas entre faces, raios DIN 250, DIN 471/472, DIN 509, DIN 332, ISO 14, DIN 5480, DIN 748 / cônica 1:10, o-rings IS 9975 / ISO 3601 e ISO 5597, com a fonte de cada uma |
+| `Normas.bas` | Tabelas DIN 79, série de medidas entre faces, raios DIN 250, DIN 471/472, DIN 509, DIN 332, ISO 14, DIN 5480, DIN 748 / cônica 1:10, o-rings IS 9975 / ISO 3601, ISO 5597 e DIN 6885 (rasgo de chaveta), com a fonte de cada uma |
 | `Teste.bas` | Entrada para os testes automáticos (opcional) |
 | `imagens/` | Ícones da árvore (`PontaArvore_*.bmp`), figuras cotadas (`Fig_*.bmp`, com a máscara `Fig_*_mask.bmp`) e botão da barra (`PontaEixo_20/32/40.bmp`) |
-| `imagens/fonte/` | Desenhos originais (SVG) de todas as imagens e os scripts Python que os geram (`gerar_svg.py`, fase 1; `gerar_svg2.py`, fase 2; `gerar_svg3.py`, fase 3; `gerar_svg4.py`, fase 4; `gerar_svg5.py`, fase 5) |
+| `imagens/fonte/` | Desenhos originais (SVG) de todas as imagens e os scripts Python que os geram (`gerar_svg.py`, fase 1; `gerar_svg2.py`, fase 2; `gerar_svg3.py`, fase 3; `gerar_svg4.py`, fase 4; `gerar_svg5.py`, fase 5; `gerar_svg6.py`, fase 6) |
 | `icones.ps1` / `icones.cmd` | Geram as imagens a partir dos SVG (requer Inkscape) |
 | `testes/testar.py` | Testes automáticos no SOLIDWORKS (Python + pywin32) |
 
@@ -73,7 +74,8 @@ Os `.bas` e `.cls` são cópias exportadas da macro. Servem para ler o código, 
     - no canal de anel, um anel (cilindro menos cilindro) no eixo ou um cilindro no furo;
     - no alívio, fundo cilíndrico, saída cônica a 15° e, na forma F, um anel cônico com parede a 8° que entra t2 no encosto;
     - no furo de centro, chanfro de 120° (forma B), cone de 60°, piloto d até t e a ponta da broca;
-    - no canal de o-ring e no alojamento de gaxeta, o mesmo anel do canal de anel elástico; no o-ring axial, um anel (cilindro menos cilindro) entrando t3 na face da ponta.
+    - no canal de o-ring e no alojamento de gaxeta, o mesmo anel do canal de anel elástico; no o-ring axial, um anel (cilindro menos cilindro) entrando t3 na face da ponta;
+    - no rasgo de chaveta, o contorno do rasgo (retângulo com pontas em semicírculo) numa folha plana fora do eixo, extrudada t1 para dentro; no cubo, um retângulo na corda de largura b dentro do furo, extrudado até R + t2.
   - O raio usa `Body2.AddConstantFillets` na aresta circular da ponta. O raio r do fundo do alívio também é um filete, feito depois do corte, na aresta entre o fundo e o encosto (ou o pé da parede de 8°). Os raios do fundo do canal de o-ring (r1) e do alojamento de gaxeta (r) são filetes nas duas arestas circulares do fundo.
   - No **alívio**, a "face da ponta" é a face do encosto: o alívio começa nela e corre pelo cilindro.
 
@@ -83,7 +85,7 @@ Implementa `PropertyManagerPage2Handler9`. Grupos:
 
 | Grupo | Conteúdo | Aparece em |
 |---|---|---|
-| **Perfil** | lista dos 13 perfis, figura cotada e a designação (ou o erro) | sempre |
+| **Perfil** | lista dos 14 perfis, figura cotada e a designação (ou o erro) | sempre |
 | **Referências** | face cilíndrica, face da ponta, plano de orientação (opcional) | sempre |
 | **Aplicar em** | lista: detectar, eixo ou cubo | sempre |
 | **Medida entre faces** | "Automática pela norma" (desmarcada = s manual); Ø dos arcos dos dois planos no furo | quadrado, sextavado, dois planos |
@@ -99,6 +101,7 @@ Implementa `PropertyManagerPage2Handler9`. Grupos:
 | **Ponta de eixo DIN 748** | forma (cilíndrica ou cônica, longa ou curta, cônica com ou sem pino); "Automático pelo Ø" ou um d1 da lista (com tolerância e l1) | ponta DIN 748 |
 | **Canal de o-ring** | posição (radial, axial com pressão interna ou externa); "Automático pelo Ø" ou um o-ring d1 × d2 da lista (com as faixas de Ø do eixo e do furo); distância da ponta = b1 ou manual | canal de o-ring |
 | **Alojamento de gaxeta** | "Pela ISO 5597 (pistão)" (desmarcada = S e L manuais); seção S menor ou maior; comprimento L1, L2 ou L3; distância da ponta = L ou manual | gaxeta |
+| **Rasgo de chaveta** | "Pela DIN 6885" (desmarcada = b e t manuais); posição (fechado a uma distância a da ponta, fechado no meio da face, aberto na ponta); comprimento preferido ou L manual; passante (furo); ângulo em torno do eixo | rasgo de chaveta |
 
 Digitar um valor num campo automático, ou escolher uma linha nas listas do alívio, do furo de centro, dos estriados, da ponta DIN 748 e do o-ring, passa esse campo para manual.
 
@@ -121,6 +124,7 @@ As normas DIN são pagas. Os valores foram copiados das fontes públicas abaixo,
 
 | **O-rings e canais** (série métrica ISO 3601-1 / DIN 3771: 234 o-rings, d1 8 a 670, seções 1,80 / 2,65 / 3,55 / 5,30 / 7,00; faixas de Ø, b1, t1, r1, chanfro Z, canal axial t3 e b2) | IS 9975 (Part 1):1981, tabela 1 (tamanhos): <https://law.resource.org/pub/in/bis/S08/is.9975.1.1981.pdf>; IS 9975 (Part 3):1984 (reafirmada em 2009), feita a partir da ISO/DP 3601-2 e da BS 1806: tabelas 1, 2, 3 e 5 e cláusula 4.2 (págs. 4 a 8 e 12 do PDF): <https://law.resource.org/pub/in/bis/S08/is.9975.3.1984.pdf>. O texto do PDF vem de reconhecimento de caracteres: 33 valores da tabela 1 fora da curva de cada coluna foram corrigidos (quase todos um dígito trocado, como 31,36 → 81,36) e conferidos nas imagens das páginas; os dois exemplos do anexo A batem. Na tabela 5, t3 = 6,72 impresso para d2 = 7,00 foi lido como 5,72 (as outras linhas têm aperto de 18 a 29 %). A ISO 3601-2 atual (2016, revisada em 2025) e a DIN 3771-5 são pagas e podem ter medidas de canal um pouco diferentes. |
 | **ISO 5597** (alojamentos de gaxeta de pistão: furo D 16 a 400, S, d, L1/L2/L3, raio máximo; chanfro de entrada C mínimo) | ISO 5597/1-1980, tabelas 2 e 1 (págs. 5 e 3), amostra pública: <https://cdn.standards.iteh.ai/samples/11667/1b9eca03b675422f9ea34189bc3e363b/ISO-5597-1-1980.pdf>. A edição atual é a ISO 5597:2018 (= IS 10983:2021), sem cópia pública, que pode ter mais diâmetros. A tabela de hastes (tabela 3) não está na amostra; os fabricantes (Parker/Prädifa, Merkel e outros) declaram seguir estes alojamentos. |
+| **DIN 6885-1** (rasgo de chaveta paralela: faixa de Ø, b × h, t1, t2, faixa de comprimentos l por b, comprimentos preferidos) | IS 2048:1983 (2ª revisão, emendas 1 e 2), equivalente à DIN 6885-1 / ISO 773: tabelas 3, 1 e 4 (págs. 8, 6 e 9 do PDF): <https://law.resource.org/pub/in/bis/S01/is.2048.1983.pdf>. Até Ø230 os valores são os mesmos da tabela `DIN6885.bas` da macro [Rasgo de chaveta](https://github.com/gilmarbr/Macro_Feature_Chaveta); a IS 2048 vai até Ø500 (chaveta 100 × 50). Valores conferidos na imagem da página. |
 
 Todas as linhas das tabelas DIN 471 e 472 foram conferidas pela relação d2 = d1 ∓ 2·t.
 
@@ -139,6 +143,7 @@ Todas as linhas das tabelas DIN 471 e 472 foram conferidas pela relação d2 = d
 | Canal de o-ring radial | o-ring cuja faixa d4 (furo do cilindro, tomado igual ao Ø do eixo) contém o Ø; havendo mais de um, a **maior seção** (nota do anexo A), e nela o Ø mais perto do meio da faixa. Fora de todas as faixas, o mais próximo, com "(fora da faixa)" no nome. d3 = Ø − 2·t1 (ex.: Ø30 → 23,6 × 3,55, Ø24,52 × 4,8) | faixa d8 (haste = Ø do furo), mesma regra; d6 = Ø + 2·t1 (ex.: furo Ø20 → 20 × 2,65, Ø24,3 × 3,6) |
 | Canal de o-ring axial | começa pela seção do canal radial e desce até caber: o maior o-ring com o canal dentro do Ø, deixando uma parede igual a b2 (convenção da macro; ex.: Ø50 → 32,5 × 3,55, canal Ø39,6 / Ø29,6 × 2,75) | o menor o-ring com o canal fora do furo, com a mesma parede |
 | Gaxeta ISO 5597 | o Ø do eixo deve ser um furo D da tabela (aceita até 1 mm abaixo); seção menor ou maior; L1, L2 ou L3 (ex.: Ø50, L2 → 50 × 40 × 8) | sem tabela pública: S e L manuais |
+| Rasgo de chaveta DIN 6885 | linha cuja faixa contém o Ø (acima de / até); profundidade t1. Comprimento: o preferido mais perto de 1,5 × Ø que caiba na face a partir da distância a, dentro da faixa de l da largura b; se nenhum couber na faixa, o maior preferido ≥ b que caiba, como na macro Rasgo de chaveta (ex.: Ø25, a = 5 → 8 × 7 × 36) | mesma linha, profundidade t2; passante (ex.: furo Ø30 → 8 × 3,3) |
 | Furo de centro | d pelo apêndice A da IS 2473 (ex.: Ø16 a 40 → d = 2,5). Acima de Ø80 a norma escolhe pelo peso da peça; a macro usa 6,3 (até 1600 kg). A forma B começa em d = 1. | (não se aplica) |
 
 ## Montar o `.swp` (uma vez)
@@ -196,6 +201,7 @@ Eixo Ø25 × 60 mm:
 5. Ainda no Ø25 com L = 20, o estriado de evolvente fica `DIN 5480 - W 25 x 1,25 x 18 x 20`. Num eixo Ø28, o estriado reto fica `Estriado ISO 14 - 6 x 23 x 28 x 20` (série média, porque a leve não tem D = 28).
 6. Num eixo Ø30, a ponta DIN 748 automática fica `Ponta DIN 748 - 28 j6 x 60`; num eixo Ø60, a cônica longa com pino fica `Ponta cônica 1:10 - 60 x 105 + M42x3 x 35`.
 7. No eixo Ø30, o canal de o-ring fica `Canal o-ring 23,6 x 3,55 - Ø24,52 x 4,8`, a 4,8 mm da ponta. Num eixo Ø50, o canal axial na face fica `Canal o-ring axial 32,5 x 3,55 - Ø39,6 / Ø29,6 x 2,75`, e o alojamento de gaxeta, com L2, fica `Alojamento ISO 5597 - 50 x 40 x 8`.
+8. No eixo Ø25, o rasgo de chaveta a 5 mm da ponta fica `Rasgo DIN 6885 A - 8 x 7 x 36`; num eixo Ø40, aberto na ponta, `Rasgo DIN 6885 A - 12 x 8 x 63 (aberto)`. Num cubo com furo Ø30, `Rasgo cubo DIN 6885 - 8 x 3,3`, passante.
 
 ## Testes automáticos
 
@@ -247,7 +253,8 @@ Valem as mesmas da macro de chaveta. Em resumo:
 - Perfis poligonais DIN 32711/32712: não achei fonte pública com as tabelas.
 - O canal de o-ring e o alojamento de gaxeta tomam o Ø nominal do eixo como o furo do cilindro (pistão) e o Ø do furo como a haste. A folga diametral máxima (C) e o chanfro de entrada (Z no o-ring, C na gaxeta) não são modelados: o chanfro vai na outra peça; use o perfil *Chanfro* se for o caso. Os lados do canal são retos (a norma admite 0 a 5°) e a quebra das bordas r2 não é feita. As medidas valem para borracha 70 IRHD até 10 MPa (IS 9975-3).
 - As medidas de canal de o-ring em polegadas (AS568, tabelas de catálogo como a da Parker) não estão incluídas.
-- Na ponta DIN 748 o pino roscado é um cilindro liso de Ø d3 (use *Rosca cosmética* se quiser), sem garganta de saída; o raio de concordância do ressalto (detalhe A da norma, "a especificar") não é feito; aplique o *Alívio DIN 509* no encosto, se precisar. Rasgo de chaveta e furo roscado interno d4 ficam por conta da macro de chaveta e do Assistente de furação.
+- Na ponta DIN 748 o pino roscado é um cilindro liso de Ø d3 (use *Rosca cosmética* se quiser), sem garganta de saída; o raio de concordância do ressalto (detalhe A da norma, "a especificar") não é feito; aplique o *Alívio DIN 509* no encosto, se precisar. O rasgo de chaveta da ponta é o perfil *Rasgo de chaveta*; o furo roscado interno d4 fica por conta do Assistente de furação.
+- O rasgo de chaveta não tem o raio r do fundo (0,08 a 2,5 mm na tabela 3 da IS 2048) nem as tolerâncias de largura (ajuste livre, normal ou forçado); os cantos do fundo são vivos, como na macro Rasgo de chaveta. No cubo, a profundidade t2 é medida a partir do cilindro do furo na linha de centro (cota d + t2). O rasgo fechado no meio da face usa o comprimento da face cilíndrica a partir da ponta.
 
 ## Licença
 

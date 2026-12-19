@@ -119,6 +119,21 @@ Private Const ID_NUM_L_GX As Long = 167
 Private Const ID_CHK_DIST_GX As Long = 168
 Private Const ID_LBL_DIST_GX As Long = 169
 Private Const ID_NUM_DIST_GX As Long = 170
+Private Const ID_GRP_CHAVETA As Long = 180
+Private Const ID_CHK_AUTO_CH As Long = 181
+Private Const ID_LBL_B_CH As Long = 182
+Private Const ID_NUM_B_CH As Long = 183
+Private Const ID_LBL_T_CH As Long = 184
+Private Const ID_NUM_T_CH As Long = 185
+Private Const ID_CBO_POS_CH As Long = 186
+Private Const ID_LBL_DIST_CH As Long = 187
+Private Const ID_NUM_DIST_CH As Long = 188
+Private Const ID_CHK_L_CH As Long = 189
+Private Const ID_LBL_L_CH As Long = 190
+Private Const ID_NUM_L_CH As Long = 191
+Private Const ID_CHK_PASS_CH As Long = 192
+Private Const ID_LBL_ANG_CH As Long = 193
+Private Const ID_NUM_ANG_CH As Long = 194
 
 ' Estado
 Private swApp As SldWorks.SldWorks
@@ -226,6 +241,21 @@ Private numLGx As SldWorks.PropertyManagerPageNumberbox
 Private chkDistGx As SldWorks.PropertyManagerPageCheckbox
 Private lblDistGx As SldWorks.PropertyManagerPageLabel
 Private numDistGx As SldWorks.PropertyManagerPageNumberbox
+Private grpChaveta As SldWorks.PropertyManagerPageGroup
+Private chkAutoCh As SldWorks.PropertyManagerPageCheckbox
+Private lblBCh As SldWorks.PropertyManagerPageLabel
+Private numBCh As SldWorks.PropertyManagerPageNumberbox
+Private lblTCh As SldWorks.PropertyManagerPageLabel
+Private numTCh As SldWorks.PropertyManagerPageNumberbox
+Private cboPosCh As SldWorks.PropertyManagerPageCombobox
+Private lblDistCh As SldWorks.PropertyManagerPageLabel
+Private numDistCh As SldWorks.PropertyManagerPageNumberbox
+Private chkLCh As SldWorks.PropertyManagerPageCheckbox
+Private lblLCh As SldWorks.PropertyManagerPageLabel
+Private numLCh As SldWorks.PropertyManagerPageNumberbox
+Private chkPassCh As SldWorks.PropertyManagerPageCheckbox
+Private lblAngCh As SldWorks.PropertyManagerPageLabel
+Private numAngCh As SldWorks.PropertyManagerPageNumberbox
 
 '==============================================================================
 ' Abertura
@@ -371,10 +401,10 @@ Private Function CriarPagina() As Boolean
     v = Array("Quadrado DIN 79", "Sextavado", "Dois planos (chave)", "Chanfro", "Raio DIN 250", _
               "Canal p/ anel DIN 471/472", "Alívio DIN 509 (encosto)", "Furo de centro DIN 332", _
               "Estriado reto ISO 14", "Estriado evolvente DIN 5480", "Ponta DIN 748 / cônica 1:10", _
-              "Canal de o-ring ISO 3601", "Alojamento de gaxeta ISO 5597")
+              "Canal de o-ring ISO 3601", "Alojamento de gaxeta ISO 5597", "Rasgo de chaveta DIN 6885")
     ReDim itens(UBound(v)): For k = 0 To UBound(v): itens(k) = v(k): Next
     v = itens: cboPerfil.AddItems v
-    cboPerfil.Height = 270
+    cboPerfil.Height = 290
     Rastro "figura"
     Set bmpFigura = grp.AddControl(ID_BMP_FIGURA, CInt(swControlType_Bitmap), "", _
                     CInt(swControlAlign_Indent), ctl, "Medidas do perfil escolhido")
@@ -663,6 +693,40 @@ Private Function CriarPagina() As Boolean
     Set numDistGx = grp.AddControl(ID_NUM_DIST_GX, CInt(swControlType_Numberbox), "a", CInt(swControlAlign_Indent), ctl, "")
     numDistGx.SetRange2 swNumberBox_Length, 0.0001, 2, True, 0.001, 0.005, 0.0001
 
+    ' --- Rasgo de chaveta ------------------------------------------------------
+    Rastro "grpChaveta"
+    Set grpChaveta = swPage.AddGroupBox(ID_GRP_CHAVETA, "Rasgo de chaveta", grpOpc): Set grp = grpChaveta
+    Set chkAutoCh = grp.AddControl(ID_CHK_AUTO_CH, CInt(swControlType_Checkbox), "Pela DIN 6885", _
+                    CInt(swControlAlign_Indent), ctl, "b, h, t1 (eixo) e t2 (cubo) pela faixa do Ø. Desmarque para digitar b e t")
+    Set lblBCh = grp.AddControl(ID_LBL_B_CH, CInt(swControlType_Label), "Largura b:", CInt(swControlAlign_Indent), ctl, "")
+    Set numBCh = grp.AddControl(ID_NUM_B_CH, CInt(swControlType_Numberbox), "b", CInt(swControlAlign_Indent), ctl, "Largura do rasgo")
+    numBCh.SetRange2 swNumberBox_Length, 0.0005, 0.2, True, 0.001, 0.005, 0.0001
+    Set lblTCh = grp.AddControl(ID_LBL_T_CH, CInt(swControlType_Label), "Profundidade t (t1 no eixo, t2 no furo):", CInt(swControlAlign_Indent), ctl, "")
+    Set numTCh = grp.AddControl(ID_NUM_T_CH, CInt(swControlType_Numberbox), "t", CInt(swControlAlign_Indent), ctl, _
+                 "Profundidade do rasgo, medida na linha de centro a partir do cilindro")
+    numTCh.SetRange2 swNumberBox_Length, 0.0001, 0.1, True, 0.0005, 0.001, 0.0001
+    Set cboPosCh = grp.AddControl(ID_CBO_POS_CH, CInt(swControlType_Combobox), "Posição", CInt(swControlAlign_Indent), ctl, _
+                   "No eixo. No furo o rasgo sempre sai na face da ponta")
+    ReDim itens(2)
+    itens(0) = "Fechado, a uma distância da ponta": itens(1) = "Fechado, no meio da face": itens(2) = "Aberto na ponta"
+    v = itens: cboPosCh.AddItems v
+    cboPosCh.Height = 80
+    Set lblDistCh = grp.AddControl(ID_LBL_DIST_CH, CInt(swControlType_Label), "Distância a da ponta ao rasgo:", CInt(swControlAlign_Indent), ctl, "")
+    Set numDistCh = grp.AddControl(ID_NUM_DIST_CH, CInt(swControlType_Numberbox), "a", CInt(swControlAlign_Indent), ctl, _
+                    "Da face da ponta até o início do rasgo fechado")
+    numDistCh.SetRange2 swNumberBox_Length, 0, 2, True, 0.001, 0.005, 0.0001
+    Set chkLCh = grp.AddControl(ID_CHK_L_CH, CInt(swControlType_Checkbox), "Comprimento preferido (perto de 1,5 x Ø)", _
+                 CInt(swControlAlign_Indent), ctl, "Comprimento da tabela que caiba na face, dentro da faixa da largura b")
+    Set lblLCh = grp.AddControl(ID_LBL_L_CH, CInt(swControlType_Label), "Comprimento L:", CInt(swControlAlign_Indent), ctl, "")
+    Set numLCh = grp.AddControl(ID_NUM_L_CH, CInt(swControlType_Numberbox), "L", CInt(swControlAlign_Indent), ctl, "")
+    numLCh.SetRange2 swNumberBox_Length, 0.0005, 2, True, 0.001, 0.005, 0.0001
+    Set chkPassCh = grp.AddControl(ID_CHK_PASS_CH, CInt(swControlType_Checkbox), "Passante (furo)", _
+                    CInt(swControlAlign_Indent), ctl, "No furo, vai até o fim da face cilíndrica. Desmarque para usar L")
+    Set lblAngCh = grp.AddControl(ID_LBL_ANG_CH, CInt(swControlType_Label), "Ângulo em torno do eixo:", CInt(swControlAlign_Indent), ctl, "")
+    Set numAngCh = grp.AddControl(ID_NUM_ANG_CH, CInt(swControlType_Numberbox), "Ângulo", CInt(swControlAlign_Indent), ctl, _
+                   "0 = rasgo voltado para a normal do plano de orientação (ou para +Y)")
+    numAngCh.SetRange2 swNumberBox_Angle, -2 * Pi(), 2 * Pi(), True, Pi() / 12, Pi() / 4, Pi() / 180
+
     Rastro "pagina montada"
     CriarPagina = True
 End Function
@@ -740,6 +804,16 @@ Private Sub PreencherControles()
     If mP.M > 0 Then numLGx.Value = mP.M * 0.001 Else numLGx.Value = 0.008
     chkDistGx.Checked = (mP.L <= 0)
     If mP.L > 0 Then numDistGx.Value = mP.L * 0.001 Else numDistGx.Value = 0.008
+    ' fase 6
+    chkAutoCh.Checked = Not (mP.Perfil = PERFIL_CHAVETA And mP.Modo = 1)
+    If mP.M > 0 Then numBCh.Value = mP.M * 0.001 Else numBCh.Value = 0.008
+    If mP.Prof > 0 Then numTCh.Value = mP.Prof * 0.001 Else numTCh.Value = 0.004
+    cboPosCh.CurrentSelection = IIf(mP.Perfil = PERFIL_CHAVETA, mP.Forma, 0)
+    numDistCh.Value = IIf(mP.Perfil = PERFIL_CHAVETA, mP.C, 5) * 0.001
+    chkLCh.Checked = (mP.L <= 0)
+    If mP.L > 0 Then numLCh.Value = mP.L * 0.001 Else numLCh.Value = 0.04
+    chkPassCh.Checked = (mP.Passante <> 0)
+    numAngCh.Value = mP.Angulo * Pi() / 180
     mPronto = True
 End Sub
 
@@ -799,6 +873,8 @@ Private Sub LerControles()
         If chkAutoOR.Checked Then mP.Modo = 0 Else mP.Modo = 1
     ElseIf mP.Perfil = PERFIL_GAXETA Then
         If chkAutoGx.Checked Then mP.Modo = 0 Else mP.Modo = 1
+    ElseIf mP.Perfil = PERFIL_CHAVETA Then
+        If chkAutoCh.Checked Then mP.Modo = 0 Else mP.Modo = 1
     Else
         If chkNorma.Checked Then mP.Modo = 0 Else mP.Modo = 1
     End If
@@ -856,6 +932,14 @@ Private Sub LerControles()
             mP.Prof = Round(numSGx.Value * 1000, 4)
             mP.M = Round(numLGx.Value * 1000, 4)
             If chkDistGx.Checked Then mP.L = 0 Else mP.L = Round(numDistGx.Value * 1000, 4)
+        Case PERFIL_CHAVETA
+            mP.Forma = cboPosCh.CurrentSelection: If mP.Forma < 0 Then mP.Forma = 0
+            mP.M = Round(numBCh.Value * 1000, 4)
+            mP.Prof = Round(numTCh.Value * 1000, 4)
+            mP.C = Round(numDistCh.Value * 1000, 4)
+            If chkLCh.Checked Then mP.L = 0 Else mP.L = Round(numLCh.Value * 1000, 4)
+            If chkPassCh.Checked Then mP.Passante = 1 Else mP.Passante = 0
+            mP.Angulo = Round(numAngCh.Value * 180 / Pi(), 4)
     End Select
 End Sub
 
@@ -930,6 +1014,9 @@ Private Sub Atualizar()
                 Case PERFIL_GAXETA
                     If chkAutoGx.Checked Then numSGx.Value = g.DMax: numLGx.Value = g.MW
                     If chkDistGx.Checked Then numDistGx.Value = g.AP
+                Case PERFIL_CHAVETA
+                    If chkAutoCh.Checked Then numBCh.Value = g.BW: numTCh.Value = g.T1
+                    If chkLCh.Checked And Not g.Passante Then numLCh.Value = g.L
             End Select
             If mP.Perfil <= PERFIL_DOIS_PLANOS Then
                 If chkNorma.Checked Then numS.Value = g.S
@@ -983,6 +1070,7 @@ Private Sub MostrarGrupos()
     grpDIN748.Visible = (mP.Perfil = PERFIL_DIN748)
     grpORing.Visible = (mP.Perfil = PERFIL_ORING)
     grpGaxeta.Visible = (mP.Perfil = PERFIL_GAXETA)
+    grpChaveta.Visible = (mP.Perfil = PERFIL_CHAVETA)
     mPerfilVisivel = mP.Perfil
 End Sub
 
@@ -990,7 +1078,7 @@ End Sub
 Private Sub MostrarFigura(ByVal cubo As Boolean)
     Dim nome As String, arq As String
     nome = "Fig_" & Choose(mP.Perfil + 1, "quadrado", "sextavado", "doisplanos", "chanfro", "raio", _
-                           "anel", "alivio", "centro", "iso14", "din5480", "din748", "oring", "gaxeta")
+                           "anel", "alivio", "centro", "iso14", "din5480", "din748", "oring", "gaxeta", "chaveta")
     If mP.Perfil = PERFIL_CENTRO Or mP.Perfil = PERFIL_DIN748 Then cubo = False
     If cubo Then nome = nome & "_furo" Else nome = nome & "_eixo"
     If cubo And mP.Perfil <= PERFIL_SEXTAVADO And mP.Canto > 0 Then nome = nome & Choose(mP.Canto, "_raio", "_alivio")
@@ -999,6 +1087,7 @@ Private Sub MostrarFigura(ByVal cubo As Boolean)
     If mP.Perfil = PERFIL_CENTRO And mP.Forma = 1 Then nome = nome & "_b"
     If mP.Perfil = PERFIL_DIN748 And mP.Forma >= 2 Then nome = nome & IIf(mP.Forma >= 4, "_conesp", "_cone")
     If mP.Perfil = PERFIL_ORING And mP.Forma >= 1 Then nome = "Fig_oring_face"
+    If mP.Perfil = PERFIL_CHAVETA And Not cubo And mP.Forma = 2 Then nome = "Fig_chaveta_aberto"
     If nome = mFiguraAtual Then Exit Sub
     arq = mPasta & "imagens\" & nome & ".bmp"
     If Dir(arq) = "" Or Dir(mPasta & "imagens\" & nome & "_mask.bmp") = "" Then Exit Sub
@@ -1161,6 +1250,8 @@ Private Sub PropertyManagerPage2Handler9_OnNumberboxChanged(ByVal Id As Long, By
             Case ID_NUM_DIST_OR: chkDistOR.Checked = False
             Case ID_NUM_S_GX, ID_NUM_L_GX: chkAutoGx.Checked = False
             Case ID_NUM_DIST_GX: chkDistGx.Checked = False
+            Case ID_NUM_B_CH, ID_NUM_T_CH: chkAutoCh.Checked = False
+            Case ID_NUM_L_CH: chkLCh.Checked = False
         End Select
         mPronto = True
     End If
