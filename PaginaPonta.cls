@@ -1302,9 +1302,47 @@ End Sub
 Private Sub PropertyManagerPage2Handler9_OnGroupExpand(ByVal Id As Long, ByVal Expanded As Boolean)
     Rastro "evento OnGroupExpand " & Id
 End Sub
+' Botão "?" da janela: abre a ajuda na seção do perfil escolhido
 Private Function PropertyManagerPage2Handler9_OnHelp() As Boolean
+    Rastro "evento OnHelp"
+    AbrirAjuda
     PropertyManagerPage2Handler9_OnHelp = True
 End Function
+
+' Abre Ajuda.html (na pasta da macro) no navegador padrão, já na seção do
+' perfil. Abrir o arquivo pelo Windows descarta a âncora "#seção", então o
+' endereço completo vai num HTML temporário que redireciona para ele.
+Private Sub AbrirAjuda()
+    Dim arq As String, url As String, tmp As String, ancora As String, k As Long, f As Integer
+    On Error GoTo Falha
+    arq = mPasta & "Ajuda.html"
+    If Dir(arq) = "" Then
+        MsgBox "Arquivo de ajuda não encontrado:" & vbCrLf & arq, vbExclamation, "Ponta de eixo"
+        Exit Sub
+    End If
+    k = cboPerfil.CurrentSelection
+    If k < 0 Then k = mP.Perfil
+    If k >= 0 And k <= PERFIL_CHAVETA Then
+        ancora = Choose(k + 1, "quadrado", "sextavado", "doisplanos", "chanfro", "raio", "anel", "alivio", _
+                        "centro", "iso14", "din5480", "din748", "oring", "gaxeta", "chaveta")
+    Else
+        ancora = "uso"
+    End If
+    url = "file:///" & Replace(Replace(Replace(arq, "%", "%25"), "\", "/"), " ", "%20") & "#" & ancora
+    tmp = Environ$("TEMP") & "\PontaEixo_ajuda.html"
+    f = FreeFile
+    Open tmp For Output As #f
+    Print #f, "<!DOCTYPE html><html><head><meta charset=""windows-1252"">"
+    Print #f, "<meta http-equiv=""refresh"" content=""0; url=" & url & """>"
+    Print #f, "<script>location.replace(""" & url & """);</script></head>"
+    Print #f, "<body><a href=""" & url & """>Abrir a ajuda da Ponta de eixo</a></body></html>"
+    Close #f
+    CreateObject("Shell.Application").ShellExecute tmp
+    Exit Sub
+Falha:
+    Log "pmp: AbrirAjuda ERRO " & Err.Description
+    MsgBox "Não foi possível abrir a ajuda: " & Err.Description, vbExclamation, "Ponta de eixo"
+End Sub
 Private Function PropertyManagerPage2Handler9_OnKeystroke(ByVal Wparam As Long, ByVal Message As Long, _
                                                          ByVal Lparam As Long, ByVal Id As Long) As Boolean
     PropertyManagerPage2Handler9_OnKeystroke = False

@@ -35,12 +35,13 @@ A janela lateral (PropertyManager) escolhe o perfil numa lista. Ela mostra uma f
 
 | Arquivo | O que é |
 |---|---|
-| `Ponta de Eixo.swp` | **A macro pronta.** Contém os módulos abaixo e a referência à biblioteca `swpublished`. Para usar, bastam este arquivo e a pasta `imagens`. |
+| `Ponta de Eixo.swp` | **A macro pronta.** Contém os módulos abaixo e a referência à biblioteca `swpublished`. Para usar, bastam este arquivo, a pasta `imagens` e, para o botão **?**, o `Ajuda.html`. |
 | `Inserir.bas` | Módulo de entrada |
 | `PontaEixo.bas` | Callbacks da feature e geometria |
 | `PaginaPonta.cls` | Janela do PropertyManager |
 | `Normas.bas` | Tabelas DIN 79, série de medidas entre faces, raios DIN 250, DIN 471/472, DIN 509, DIN 332, ISO 14, DIN 5480, DIN 748 / cônica 1:10, o-rings IS 9975 / ISO 3601, ISO 5597 e DIN 6885 (rasgo de chaveta), com a fonte de cada uma |
 | `Teste.bas` | Entrada para os testes automáticos (opcional) |
+| `Ajuda.html` | Ajuda aberta pelo botão **?** da janela, na seção do perfil escolhido (usa as figuras de `imagens`) |
 | `imagens/` | Ícones da árvore (`PontaArvore_*.bmp`), figuras cotadas (`Fig_*.bmp`, com a máscara `Fig_*_mask.bmp`) e botão da barra (`PontaEixo_20/32/40.bmp`) |
 | `imagens/fonte/` | Desenhos originais (SVG) de todas as imagens e os scripts Python que os geram (`gerar_svg.py`, fase 1; `gerar_svg2.py`, fase 2; `gerar_svg3.py`, fase 3; `gerar_svg4.py`, fase 4; `gerar_svg5.py`, fase 5; `gerar_svg6.py`, fase 6) |
 | `icones.ps1` / `icones.cmd` | Geram as imagens a partir dos SVG (requer Inkscape) |
@@ -187,7 +188,7 @@ Se o editor tiver dois projetos abertos, confira se está importando no projeto 
    - **face cilíndrica** do eixo ou do furo;
    - **face da ponta**: a face plana da extremidade, perpendicular ao eixo. O perfil começa nela e entra na peça. No **alívio DIN 509**, selecione aqui a face do **encosto** (o ressalto);
    - **plano de orientação** (opcional): plano ou face plana que contenha o eixo. A primeira face do perfil fica voltada para a normal dele. Sem ele, vale o eixo Y global.
-5. Ajuste as medidas. A designação aparece embaixo da figura, ou o motivo do erro.
+5. Ajuste as medidas. A designação aparece embaixo da figura, ou o motivo do erro. O botão **?** da janela abre o `Ajuda.html` no navegador, na seção do perfil escolhido.
 6. Confirme com **✓**. Para alterar depois, use **Editar recurso** na feature.
 
 ### Exemplo

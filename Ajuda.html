@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ponta de eixo – Ajuda</title>
+<style>
+  :root { --azul: #1f5fbf; --cinza: #5b6470; --borda: #d9dee4; --fundo: #f6f8fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 "Segoe UI", Arial, sans-serif; color: #1d2329; background: #fff; }
+  header { background: #233142; color: #fff; padding: 18px 28px; display: flex; align-items: center; gap: 16px; }
+  header img { width: 40px; height: 40px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  header p { margin: 2px 0 0; color: #c9d3de; font-size: 13px; }
+  .tudo { display: flex; align-items: flex-start; }
+  nav { position: sticky; top: 0; width: 250px; flex: none; max-height: 100vh; overflow-y: auto;
+        padding: 18px 14px 30px 22px; border-right: 1px solid var(--borda); background: var(--fundo); font-size: 14px; }
+  nav h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--cinza); margin: 16px 0 6px; }
+  nav a { display: block; padding: 3px 6px; color: #1d2329; text-decoration: none; border-radius: 4px; }
+  nav a:hover { background: #e3e9f0; }
+  main { flex: 1; min-width: 0; max-width: 980px; padding: 10px 34px 60px; }
+  h2 { font-size: 21px; margin: 38px 0 10px; padding-top: 10px; border-top: 1px solid var(--borda); }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  section:target h2 { color: var(--azul); }
+  a { color: var(--azul); }
+  code { font-family: Consolas, monospace; font-size: 13.5px; background: var(--fundo); padding: 1px 4px; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 14px; }
+  th, td { border: 1px solid var(--borda); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--fundo); font-weight: 600; }
+  .figs { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 14px; }
+  figure { margin: 0; border: 1px solid var(--borda); border-radius: 6px; padding: 6px; background: #fff; }
+  figure img { display: block; width: 330px; height: 180px; }
+  figcaption { font-size: 12.5px; color: var(--cinza); text-align: center; margin-top: 3px; }
+  .nota { background: #fff8e1; border-left: 4px solid #f0b400; padding: 8px 12px; margin: 10px 0; }
+  .dica { background: #eaf2fd; border-left: 4px solid var(--azul); padding: 8px 12px; margin: 10px 0; }
+  .ex { font-family: Consolas, monospace; font-size: 13.5px; }
+  ol li, ul li { margin: 3px 0; }
+  @media (max-width: 860px) { .tudo { display: block; } nav { position: static; width: auto; max-height: none; border-right: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="imagens/fonte/PontaArvore.svg" onerror="this.onerror=null;this.src='imagens/PontaArvore_40.bmp'" alt="">
+  <div>
+    <h1>Ponta de eixo – Ajuda</h1>
+    <p>Macro feature para SOLIDWORKS · perfis de ponta de eixo e de furo de cubo pelas normas DIN / ISO</p>
+  </div>
+</header>
+<div class="tudo">
+<nav>
+  <h2>Uso</h2>
+  <a href="#uso">Como usar</a>
+  <a href="#referencias">Referências</a>
+  <a href="#aplicar">Aplicar em: eixo ou cubo</a>
+  <a href="#automatico">Automático × manual</a>
+  <a href="#arvore">A feature na árvore</a>
+  <h2>Perfis</h2>
+  <a href="#quadrado">Quadrado DIN 79</a>
+  <a href="#sextavado">Sextavado</a>
+  <a href="#doisplanos">Dois planos (chave)</a>
+  <a href="#chanfro">Chanfro</a>
+  <a href="#raio">Raio DIN 250</a>
+  <a href="#anel">Canal p/ anel DIN 471/472</a>
+  <a href="#alivio">Alívio DIN 509</a>
+  <a href="#centro">Furo de centro DIN 332</a>
+  <a href="#iso14">Estriado reto ISO 14</a>
+  <a href="#din5480">Estriado evolvente DIN 5480</a>
+  <a href="#din748">Ponta DIN 748 / cônica 1:10</a>
+  <a href="#oring">Canal de o-ring ISO 3601</a>
+  <a href="#gaxeta">Alojamento de gaxeta ISO 5597</a>
+  <a href="#chaveta">Rasgo de chaveta DIN 6885</a>
+  <h2>Mais</h2>
+  <a href="#erros">Mensagens de erro</a>
+  <a href="#limitacoes">Limitações</a>
+  <a href="#fontes">Fontes das tabelas</a>
+</nav>
+<main>
+
+<section id="uso">
+<h2>Como usar</h2>
+<ol>
+  <li>Abra uma peça. Se quiser, selecione antes a face cilíndrica e a face plana da ponta: elas entram preenchidas na janela.</li>
+  <li>Rode a macro pelo botão da aba <b>Recursos</b> ou por <b>Ferramentas › Macro › Executar…</b> › <code>Ponta de Eixo.swp</code>.</li>
+  <li>Escolha o <b>perfil</b> na lista do alto. A figura cotada mostra as medidas envolvidas, e só aparecem os campos que valem para esse perfil.</li>
+  <li>Confira as <a href="#referencias">referências</a> e o campo <a href="#aplicar">Aplicar em</a>.</li>
+  <li>Ajuste as medidas. Embaixo da figura aparece a <b>designação</b> do perfil (o nome que a feature vai ter) ou, com um <b>!</b> na frente, o motivo do erro.</li>
+  <li>A pré-visualização aparece em <b>laranja</b> na peça: é o material que será removido.</li>
+  <li>Clique em <b>✓</b> para criar a feature, ou em <b>✕</b> para cancelar.</li>
+</ol>
+<div class="dica">O botão <b>?</b> da janela abre esta ajuda já na seção do perfil escolhido.</div>
+</section>
+
+<section id="referencias">
+<h2>Referências</h2>
+<table>
+  <tr><th>Campo</th><th>O que selecionar</th></tr>
+  <tr><td><b>Face cilíndrica</b></td><td>A face do eixo (externa) ou do furo do cubo (interna) onde o perfil é feito. Dela saem o eixo de simetria e o diâmetro que entra nas tabelas.</td></tr>
+  <tr><td><b>Face da ponta</b></td><td>A face plana da extremidade, perpendicular ao eixo e encostada na face cilíndrica. O perfil começa nela e entra na peça; comprimentos e distâncias (L, a) são medidos a partir dela.<br>
+    No <a href="#alivio">alívio DIN 509</a>, selecione aqui a face do <b>encosto</b> (o ressalto).</td></tr>
+  <tr><td><b>Plano de orientação</b> (opcional)</td><td>Um plano ou face plana que <b>contenha o eixo</b>. A primeira face do perfil (do quadrado, sextavado, dois planos e estriados) ou o rasgo de chaveta fica voltado para a normal dele. Sem ele, vale o eixo Y global. O <b>ângulo</b> gira o perfil em torno do eixo a partir dessa direção.</td></tr>
+</table>
+</section>
+
+<section id="aplicar">
+<h2>Aplicar em: eixo ou cubo</h2>
+<p><b>Detectar automaticamente</b> decide pela face: externa = eixo (perfil externo), interna = furo do cubo (perfil no furo). Use <b>Eixo</b> ou <b>Cubo</b> para forçar a escolha. Nos perfis com tabelas separadas para eixo e furo (anel DIN 471 × 472, profundidade t1 × t2 da chaveta, faixas do o-ring etc.) a macro usa a tabela certa conforme essa escolha.</p>
+</section>
+
+<section id="automatico">
+<h2>Automático × manual</h2>
+<p>Quase todos os perfis têm uma caixa como <i>“Automática pela norma”</i>, <i>“Pela DIN …”</i> ou <i>“Automático pelo Ø”</i>. Marcada, a macro escolhe as medidas pela tabela a partir do diâmetro da face cilíndrica e mostra os valores escolhidos nos campos. Se o diâmetro mudar depois, a feature recalcula sozinha na próxima reconstrução.</p>
+<p>Digitar um valor num campo automático, ou escolher uma linha nas listas de tabela, desmarca a caixa e passa esse perfil para <b>manual</b>: as medidas ficam fixas mesmo que o diâmetro mude.</p>
+</section>
+
+<section id="arvore">
+<h2>A feature na árvore</h2>
+<ul>
+  <li>A feature aparece no FeatureManager com ícone próprio e o nome da designação (por exemplo <code>Quadrado DIN 79 - 19 x 20</code>).</li>
+  <li><b>Editar recurso</b> reabre esta janela com os valores salvos.</li>
+  <li>Se a geometria não servir mais (diâmetro fora da tabela, face apagada…), a feature fica vermelha e explica o motivo em <i>“O que há de errado?”</i>.</li>
+  <li>O nome na árvore só é atualizado ao inserir e ao editar, não a cada reconstrução.</li>
+  <li>A feature guarda o caminho do <code>.swp</code>. Não mova a pasta da macro (com a pasta <code>imagens</code> ao lado) depois de usar.</li>
+</ul>
+</section>
+
+<section id="quadrado">
+<h2>Quadrado DIN 79</h2>
+<p>Quadrado de aperto na ponta do eixo, ou furo quadrado no cubo.</p>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_quadrado_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_quadrado_eixo.bmp'" alt=""><figcaption>no eixo</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_quadrado_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_quadrado_furo.bmp'" alt=""><figcaption>no furo: cantos no Ø e2</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_quadrado_furo_raio.svg" onerror="this.onerror=null;this.src='imagens/Fig_quadrado_furo_raio.bmp'" alt=""><figcaption>no furo: raio de canto</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_quadrado_furo_alivio.svg" onerror="this.onerror=null;this.src='imagens/Fig_quadrado_furo_alivio.bmp'" alt=""><figcaption>no furo: alívio circular</figcaption></figure>
+</div>
+<table>
+  <tr><th>Grupo / campo</th><th>Significado</th></tr>
+  <tr><td>Medida entre faces › <b>Automática pela norma</b></td><td>Eixo: linha da DIN 79 em que e1 mín ≤ Ø ≤ e1 máx (a maior s, se duas servirem); os cantos ficam arredondados pelo próprio cilindro. Furo: menor s cujo d máx aceite o furo, com os cantos no Ø e2 mín. Desmarcada: digite <b>s</b>.</td></tr>
+  <tr><td>Comprimento e orientação › <b>Passante (furo)</b></td><td>No furo, o perfil vai até o fim da face cilíndrica.</td></tr>
+  <tr><td>› <b>Comprimento automático (= Ø)</b> / <b>L</b></td><td>Comprimento a partir da ponta: igual ao diâmetro (limitado à face) ou o valor digitado.</td></tr>
+  <tr><td>› <b>Ângulo</b></td><td>Gira o quadrado em torno do eixo, a partir do plano de orientação.</td></tr>
+  <tr><td>Cantos do furo</td><td><b>Padrão</b> (cantos no Ø e2 da norma), <b>Raio de canto</b> (r) ou <b>Alívio circular</b> (Ø do furo de alívio em cada canto).</td></tr>
+</table>
+<p class="ex">Ex.: eixo Ø25, L = 20 → Quadrado DIN 79 - 19 x 20 · furo Ø10 → s = 10, cantos no Ø13,1</p>
+</section>
+
+<section id="sextavado">
+<h2>Sextavado</h2>
+<p>Sextavado com medidas entre faces da série ISO 272 / DIN 475 (inclui as antigas 17, 19, 22 e 32).</p>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_sextavado_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_sextavado_eixo.bmp'" alt=""><figcaption>no eixo</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_sextavado_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_sextavado_furo.bmp'" alt=""><figcaption>no furo, cantos vivos</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_sextavado_furo_raio.svg" onerror="this.onerror=null;this.src='imagens/Fig_sextavado_furo_raio.bmp'" alt=""><figcaption>no furo: raio de canto</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_sextavado_furo_alivio.svg" onerror="this.onerror=null;this.src='imagens/Fig_sextavado_furo_alivio.bmp'" alt=""><figcaption>no furo: alívio circular</figcaption></figure>
+</div>
+<p><b>Automático:</b> no eixo, a maior s com os cantos dentro do cilindro (s / cos 30° ≤ Ø); no furo, a menor s ≥ Ø. Os demais campos são os mesmos do <a href="#quadrado">quadrado</a>.</p>
+<p class="ex">Ex.: eixo Ø25, L = 15 → Sextavado SW 21 x 15</p>
+</section>
+
+<section id="doisplanos">
+<h2>Dois planos (chave)</h2>
+<p>Duas faces paralelas no eixo, ou furo “duplo D” (dois planos e dois arcos) no cubo.</p>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_doisplanos_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_doisplanos_eixo.bmp'" alt=""><figcaption>no eixo</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_doisplanos_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_doisplanos_furo.bmp'" alt=""><figcaption>no furo (duplo D)</figcaption></figure>
+</div>
+<p><b>Automático:</b> no eixo, a maior s ≤ 0,85·Ø (convenção da macro); no furo, a menor s ≥ Ø, com os arcos no Ø s / 0,85 arredondado para cima a 0,5 mm. O campo <b>Ø dos arcos D</b> (só no furo) fixa esse diâmetro; 0 = automático.</p>
+<p class="ex">Ex.: eixo Ø25 → Dois planos SW 21 x 25 · furo Ø10 → Furo dois planos SW 10 Ø12</p>
+</section>
+
+<section id="chanfro">
+<h2>Chanfro</h2>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_chanfro_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_chanfro_eixo.bmp'" alt=""><figcaption>na aresta da ponta do eixo</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_chanfro_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_chanfro_furo.bmp'" alt=""><figcaption>escareado na entrada do furo</figcaption></figure>
+</div>
+<p><b>c</b> é o comprimento ao longo do eixo; o <b>ângulo</b> é medido em relação ao eixo (45° = chanfro simétrico).</p>
+<p class="ex">Ex.: Chanfro 2 x 45° · Chanfro do furo 1 x 45°</p>
+</section>
+
+<section id="raio">
+<h2>Raio DIN 250</h2>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_raio_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_raio_eixo.bmp'" alt=""><figcaption>na aresta da ponta</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_raio_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_raio_furo.bmp'" alt=""><figcaption>na entrada do furo</figcaption></figure>
+</div>
+<p>Arredonda a aresta circular da ponta. <b>Série DIN 250</b> marcada: escolha o raio na lista (séries 1 e 2, de 0,2 a 200). Desmarcada: digite qualquer raio. O arredondamento é feito pelo filete do próprio SOLIDWORKS; se o raio for grande demais para a geometria vizinha, a feature mostra o erro.</p>
+</section>
+
+<section id="anel">
+<h2>Canal para anel elástico DIN 471 / 472</h2>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_anel_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_anel_eixo.bmp'" alt=""><figcaption>DIN 471, no eixo</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_anel_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_anel_furo.bmp'" alt=""><figcaption>DIN 472, no furo</figcaption></figure>
+</div>
+<table>
+  <tr><th>Campo</th><th>Significado</th></tr>
+  <tr><td><b>Pela DIN 471 / 472</b></td><td>Linha da tabela com d1 = Ø (eixo: DIN 471; furo: DIN 472). Desmarcada: digite a largura <b>m</b> e a profundidade <b>t</b> do canal.</td></tr>
+  <tr><td><b>Distância = n mínimo</b> / <b>a</b></td><td>Distância da ponta ao canal: a borda mínima n da norma, ou o valor digitado (que a macro não confere contra n).</td></tr>
+</table>
+<p class="ex">Ex.: eixo Ø25 → Canal DIN 471 - 25 (Ø23,9 x 1,3), a 1,7 mm da ponta · furo Ø20 → Canal DIN 472 - 20 (Ø21 x 1,1)</p>
+</section>
+
+<section id="alivio">
+<h2>Alívio de retífica DIN 509</h2>
+<p>Alívio no canto entre o cilindro e um encosto (ressalto). Aqui a <b>face da ponta</b> é a face plana do <b>encosto</b>: o alívio começa nela e corre pelo cilindro.</p>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_alivio_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_alivio_eixo.bmp'" alt=""><figcaption>forma E, no eixo</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_alivio_eixo_f.svg" onerror="this.onerror=null;this.src='imagens/Fig_alivio_eixo_f.bmp'" alt=""><figcaption>forma F, no eixo</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_alivio_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_alivio_furo.bmp'" alt=""><figcaption>forma E, no furo</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_alivio_furo_f.svg" onerror="this.onerror=null;this.src='imagens/Fig_alivio_furo_f.bmp'" alt=""><figcaption>forma F, no furo</figcaption></figure>
+</div>
+<table>
+  <tr><th>Campo</th><th>Significado</th></tr>
+  <tr><td><b>Forma</b></td><td><b>E</b>: só no cilindro (encosto sem retífica). <b>F</b>: também entra t2 no encosto, com parede a 8° (cilindro e encosto retificados).</td></tr>
+  <tr><td><b>Automático pelo Ø</b></td><td>Linha de solicitação normal cuja faixa de Ø contém o diâmetro, preferindo a série 1. Desmarcada (ou escolhendo uma linha na lista r × t1): medida fixa.</td></tr>
+</table>
+<p>O fundo tem o raio r da norma e saída a 15° para o cilindro.</p>
+<p class="ex">Ex.: eixo Ø25 → Alívio DIN 509 - E 0,8 x 0,3</p>
+</section>
+
+<section id="centro">
+<h2>Furo de centro DIN 332-1</h2>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_centro_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_centro_eixo.bmp'" alt=""><figcaption>forma A (60°)</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_centro_eixo_b.svg" onerror="this.onerror=null;this.src='imagens/Fig_centro_eixo_b.bmp'" alt=""><figcaption>forma B (60° + chanfro de 120°)</figcaption></figure>
+</div>
+<p>Só na face da ponta do eixo. <b>Forma</b> A ou B; <b>Automático pelo Ø da peça</b> escolhe d pelo apêndice A da IS 2473 (ex.: Ø16 a 40 → d = 2,5; acima de Ø80, d = 6,3). Desmarcada, ou escolhendo na lista: d fixo. A forma B começa em d = 1.</p>
+<p class="ex">Ex.: eixo Ø25 → Centro DIN 332-1 A 2,5 x 5,3</p>
+</section>
+
+<section id="iso14">
+<h2>Estriado reto ISO 14</h2>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_iso14_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_iso14_eixo.bmp'" alt=""><figcaption>no eixo</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_iso14_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_iso14_furo.bmp'" alt=""><figcaption>no furo</figcaption></figure>
+</div>
+<p>N estrias de largura B entre Ø d e Ø D, centragem interna. <b>Série preferida</b> leve ou média; <b>Automático pelo Ø</b>: no eixo, a linha com D = Ø (na série escolhida, depois na outra); no furo, d = Ø. Escolhendo uma linha N × d × D na lista, a medida fica fixa. O comprimento, o passante e o ângulo ficam no grupo <b>Comprimento e orientação</b>.</p>
+<p class="ex">Ex.: eixo Ø28, L = 20 → Estriado ISO 14 - 6 x 23 x 28 x 20 · furo Ø23 → Furo estriado ISO 14 - 6 x 23 x 26</p>
+</section>
+
+<section id="din5480">
+<h2>Estriado de evolvente DIN 5480</h2>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_din5480_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_din5480_eixo.bmp'" alt=""><figcaption>eixo (W)</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_din5480_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_din5480_furo.bmp'" alt=""><figcaption>cubo (N)</figcaption></figure>
+</div>
+<p>Dentes de evolvente de 30°, módulos 1 a 10. <b>Módulo automático</b>: d1 = Ø do eixo (no furo, d1 = Ø + 2m) e, entre os módulos que têm esse d1, o de z mais perto de 18. Escolha outro módulo na lista para fixá-lo; <b>z</b> = 0 usa o da tabela (fora dela, a fórmula da norma). Comprimento, passante e ângulo ficam em <b>Comprimento e orientação</b>.</p>
+<p class="ex">Ex.: eixo Ø25, L = 20 → DIN 5480 - W 25 x 1,25 x 18 x 20 · furo Ø22,5 → DIN 5480 - N 25 x 1,25 x 18</p>
+</section>
+
+<section id="din748">
+<h2>Ponta de eixo DIN 748 / cônica 1:10</h2>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_din748_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_din748_eixo.bmp'" alt=""><figcaption>cilíndrica</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_din748_eixo_cone.svg" onerror="this.onerror=null;this.src='imagens/Fig_din748_eixo_cone.bmp'" alt=""><figcaption>cônica 1:10 com pino roscado</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_din748_eixo_conesp.svg" onerror="this.onerror=null;this.src='imagens/Fig_din748_eixo_conesp.bmp'" alt=""><figcaption>cônica 1:10 sem pino</figcaption></figure>
+</div>
+<p>Só no eixo. <b>Forma</b>: cilíndrica longa ou curta (rebaixo para Ø d1 por l1); cônica longa ou curta, com ou sem pino roscado (cone 1:10 de Ø d1 por l2, pino d3 × l3).</p>
+<p><b>Automático pelo Ø</b>: cilíndrica, o maior d1 <i>menor</i> que o Ø (o eixo é rebaixado); cônica, o maior d1 <i>até</i> o Ø (o cone pode começar no próprio diâmetro). Na série curta, só as linhas que a têm. A lista mostra d1, tolerância e l1 (longa / curta).</p>
+<p class="ex">Ex.: eixo Ø30 → Ponta DIN 748 - 28 j6 x 60 · eixo Ø60, cônica longa → Ponta cônica 1:10 - 60 x 105 + M42x3 x 35</p>
+<div class="nota">O pino roscado é um cilindro liso de Ø d3: use a <i>Rosca cosmética</i> do SOLIDWORKS. Para o rasgo da chaveta da ponta, use o perfil <a href="#chaveta">Rasgo de chaveta</a> numa segunda feature.</div>
+</section>
+
+<section id="oring">
+<h2>Canal de o-ring ISO 3601 (série métrica)</h2>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_oring_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_oring_eixo.bmp'" alt=""><figcaption>radial no eixo (pistão)</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_oring_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_oring_furo.bmp'" alt=""><figcaption>radial no furo (haste)</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_oring_face.svg" onerror="this.onerror=null;this.src='imagens/Fig_oring_face.bmp'" alt=""><figcaption>axial na face da ponta</figcaption></figure>
+</div>
+<table>
+  <tr><th>Campo</th><th>Significado</th></tr>
+  <tr><td><b>Posição</b></td><td><b>Radial</b> no cilindro (eixo = pistão, furo = haste); <b>Axial na face</b> com pressão interna (Ø externo do canal = d1 + 2·d2) ou externa (Ø interno = d1).</td></tr>
+  <tr><td><b>Automático pelo Ø</b></td><td>Radial: o o-ring cuja faixa de Ø contém o diâmetro (eixo = furo do cilindro d4; furo = haste d8), preferindo a maior seção e o Ø mais perto do meio da faixa. Fora de todas as faixas, o mais próximo, com “(fora da faixa)” no nome. Axial: o maior o-ring cujo canal cabe na face, com parede igual a b2.</td></tr>
+  <tr><td>Lista <b>d1 x d2</b></td><td>Os 234 o-rings, com as faixas de Ø do eixo e do furo. Escolher um fixa o o-ring.</td></tr>
+  <tr><td><b>Distância = largura do canal</b> / <b>a</b></td><td>Só no radial: distância da ponta ao canal (padrão b1).</td></tr>
+</table>
+<p>O fundo do canal tem o raio r1 da norma.</p>
+<p class="ex">Ex.: eixo Ø30 → Canal o-ring 23,6 x 3,55 - Ø24,52 x 4,8 · eixo Ø50, axial → Canal o-ring axial 32,5 x 3,55 - Ø39,6 / Ø29,6 x 2,75</p>
+</section>
+
+<section id="gaxeta">
+<h2>Alojamento de gaxeta ISO 5597</h2>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_gaxeta_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_gaxeta_eixo.bmp'" alt=""><figcaption>pistão (eixo)</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_gaxeta_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_gaxeta_furo.bmp'" alt=""><figcaption>haste (furo): S e L manuais</figcaption></figure>
+</div>
+<table>
+  <tr><th>Campo</th><th>Significado</th></tr>
+  <tr><td><b>Pela ISO 5597 (pistão)</b></td><td>O Ø do eixo deve ser um furo D da tabela (aceita até 1 mm abaixo). Desmarcada: digite <b>S</b> e <b>L</b>; no furo (haste) é obrigatório, porque a tabela de hastes não tem fonte pública.</td></tr>
+  <tr><td><b>Seção S</b></td><td>Menor ou maior (a maior serve para pressões e folgas maiores).</td></tr>
+  <tr><td><b>Comprimento</b></td><td>L1 curto, L2 médio ou L3 longo: depende da gaxeta (consulte o fabricante).</td></tr>
+  <tr><td><b>Distância = comprimento L</b> / <b>a</b></td><td>Distância da ponta ao alojamento.</td></tr>
+</table>
+<p class="ex">Ex.: eixo Ø50, L2 → Alojamento ISO 5597 - 50 x 40 x 8</p>
+</section>
+
+<section id="chaveta">
+<h2>Rasgo de chaveta DIN 6885-1</h2>
+<p>Rasgo para chaveta paralela, de Ø acima de 6 até 500 mm. A posição é medida a partir da <b>face da ponta</b>.</p>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_chaveta_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_chaveta_eixo.bmp'" alt=""><figcaption>fechado (forma A), a uma distância a</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_chaveta_aberto.svg" onerror="this.onerror=null;this.src='imagens/Fig_chaveta_aberto.bmp'" alt=""><figcaption>aberto na ponta</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_chaveta_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_chaveta_furo.bmp'" alt=""><figcaption>no cubo</figcaption></figure>
+</div>
+<table>
+  <tr><th>Campo</th><th>Significado</th></tr>
+  <tr><td><b>Pela DIN 6885</b></td><td>Linha cuja faixa contém o Ø (acima de / até): largura b, altura da chaveta h, profundidade t1 no eixo ou t2 no cubo. Desmarcada: digite <b>b</b> e <b>t</b>.</td></tr>
+  <tr><td><b>Posição</b> (eixo)</td><td><b>Fechado, a uma distância da ponta</b>: pontas arredondadas (forma A), começando a <b>a</b> mm da face da ponta.<br>
+    <b>Fechado, no meio da face</b>: centrado no comprimento da face cilíndrica.<br>
+    <b>Aberto na ponta</b>: sai pela face da ponta; só a ponta de dentro é arredondada.</td></tr>
+  <tr><td><b>Distância a</b></td><td>Da face da ponta até o início do rasgo fechado.</td></tr>
+  <tr><td><b>Comprimento preferido</b> / <b>L</b></td><td>O comprimento preferido da norma mais perto de 1,5 × Ø que caiba na face (a partir de a), dentro da faixa de comprimentos da largura b. Se nenhum couber nessa faixa, o maior preferido ≥ b que caiba. Desmarcado: L digitado.</td></tr>
+  <tr><td><b>Passante (furo)</b></td><td>No cubo o rasgo sempre sai na face da ponta; marcado, vai até o fim do furo; desmarcado, vai até L.</td></tr>
+  <tr><td><b>Ângulo</b></td><td>Gira o rasgo em torno do eixo. 0° = voltado para a normal do plano de orientação (ou para +Y).</td></tr>
+</table>
+<p>No cubo, t2 é medido a partir do furo na linha de centro (cota d + t2).</p>
+<p class="ex">Ex.: eixo Ø25, a = 5 → Rasgo DIN 6885 A - 8 x 7 x 36 · eixo Ø40 aberto → Rasgo DIN 6885 A - 12 x 8 x 63 (aberto) · furo Ø30 → Rasgo cubo DIN 6885 - 8 x 3,3</p>
+</section>
+
+<section id="erros">
+<h2>Mensagens de erro</h2>
+<p>A mensagem aparece embaixo da figura (com <b>!</b>) e, depois de criada a feature, em <i>“O que há de errado?”</i>.</p>
+<table>
+  <tr><th>Mensagem</th><th>O que fazer</th></tr>
+  <tr><td>Selecione a face cilíndrica… / a face plana da ponta</td><td>Preencha as referências. A face cilíndrica precisa ser um cilindro, não um cone ou B-spline.</td></tr>
+  <tr><td>A face da ponta precisa ser perpendicular ao eixo</td><td>Escolha a face plana da extremidade, não uma face lateral.</td></tr>
+  <tr><td>A face da ponta não encosta na face cilíndrica</td><td>A face plana deve tocar uma das bordas circulares do cilindro escolhido.</td></tr>
+  <tr><td>O plano de orientação deve conter o eixo</td><td>O plano escolhido é perpendicular ao eixo; escolha um que passe por ele, ou nenhum.</td></tr>
+  <tr><td>Ø … fora da faixa da norma / não é um furo D da ISO 5597…</td><td>O diâmetro não está na tabela. Desmarque o automático e digite as medidas, ou escolha uma linha na lista.</td></tr>
+  <tr><td>… não cabe (… mm livres / a partir da ponta)</td><td>O perfil é mais comprido que a face cilíndrica a partir da ponta. Diminua L ou a distância, ou use um comprimento menor.</td></tr>
+  <tr><td>Profundidade maior que o raio / Rasgo mais largo que o diâmetro</td><td>As medidas manuais não cabem no diâmetro.</td></tr>
+  <tr><td>O corte falhou (código …) / O SolidWorks não conseguiu fazer o raio…</td><td>A geometria vizinha impede o corte ou o filete (por exemplo, outra feature no caminho). Mude a ordem das features ou as medidas.</td></tr>
+</table>
+</section>
+
+<section id="limitacoes">
+<h2>Limitações</h2>
+<ul>
+  <li>Não há tolerâncias de ajuste (H11/h11, j6, classes do estriado, ajuste da chaveta) como propriedade, nem cotas arrastáveis na tela.</li>
+  <li>Estriados sem raio de pé nem chanfro de entrada; rasgo de chaveta sem o raio r do fundo.</li>
+  <li>O-ring e gaxeta: a folga diametral e o chanfro de entrada da outra peça não são modelados; use o perfil <a href="#chanfro">Chanfro</a> nela. Medidas em polegadas (AS568) não estão incluídas.</li>
+  <li>No alívio forma F, a parede de 8° sai na face do encosto a cerca de 2 a 3 mm do fundo; com ressalto mais baixo, o corte passa da quina.</li>
+  <li>Perfis poligonais DIN 32711/32712 não foram feitos (sem fonte pública das tabelas).</li>
+</ul>
+</section>
+
+<section id="fontes">
+<h2>Fontes das tabelas</h2>
+<p>As normas DIN são pagas. As tabelas da macro foram copiadas de fontes públicas equivalentes:</p>
+<table>
+  <tr><th>Tabela</th><th>Fonte</th></tr>
+  <tr><td>DIN 79</td><td>ELESA+GANTER, <i>Technical Data</i>, folha A16 (2018)</td></tr>
+  <tr><td>Medidas entre faces</td><td>Série ISO 272 (Wikipédia alemã, “Schlüsselweite”)</td></tr>
+  <tr><td>Raios DIN 250</td><td>IS 3457:2009, tabela 1</td></tr>
+  <tr><td>DIN 471 / 472</td><td>IS 3075 (Parts 1 e 2):1986</td></tr>
+  <tr><td>DIN 509</td><td>IS 3428:2009, tabela 1</td></tr>
+  <tr><td>DIN 332-1</td><td>IS 2473:1975</td></tr>
+  <tr><td>ISO 14</td><td>IS 2327:1993, tabela 1</td></tr>
+  <tr><td>DIN 5480</td><td>IS 3665:1966, tabelas 1 a 11</td></tr>
+  <tr><td>DIN 748 / cônica 1:10</td><td>IS 3688:1990 (= ISO/R 775)</td></tr>
+  <tr><td>O-rings ISO 3601</td><td>IS 9975 (Parts 1 e 3)</td></tr>
+  <tr><td>ISO 5597</td><td>ISO 5597/1-1980, tabelas 1 e 2 (amostra pública)</td></tr>
+  <tr><td>DIN 6885-1</td><td>IS 2048:1983, tabelas 1, 3 e 4</td></tr>
+</table>
+<p>Os links, as páginas e as correções de impressão de cada tabela estão no <code>Leiame.md</code> da pasta da macro e em
+<a href="https://github.com/gilmarbr/Macro_Feature_PontaEixo">github.com/gilmarbr/Macro_Feature_PontaEixo</a>.</p>
+</section>
+
+<p style="color:var(--cinza);font-size:13px;margin-top:40px">Autom Mecatrônica · Macro Feature Ponta de eixo · licença no arquivo LICENSE</p>
+</main>
+</div>
+</body>
+</html>
