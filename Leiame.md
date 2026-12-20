@@ -43,7 +43,7 @@ A janela lateral (PropertyManager) escolhe o perfil numa lista. Ela mostra uma f
 | `Teste.bas` | Entrada para os testes automáticos (opcional) |
 | `Ajuda.html` | Ajuda aberta pelo botão **?** da janela, na seção do perfil escolhido (usa as figuras de `imagens`) |
 | `imagens/` | Ícones da árvore (`PontaArvore_*.bmp`), figuras cotadas (`Fig_*.bmp`, com a máscara `Fig_*_mask.bmp`) e botão da barra (`PontaEixo_20/32/40.bmp`) |
-| `imagens/fonte/` | Desenhos originais (SVG) de todas as imagens e os scripts Python que os geram (`gerar_svg.py`, fase 1; `gerar_svg2.py`, fase 2; `gerar_svg3.py`, fase 3; `gerar_svg4.py`, fase 4; `gerar_svg5.py`, fase 5; `gerar_svg6.py`, fase 6) |
+| `imagens/fonte/` | Desenhos originais (SVG) de todas as imagens e os scripts Python que os geram (`gerar_svg.py`, fase 1; `gerar_svg2.py`, fase 2; `gerar_svg3.py`, fase 3; `gerar_svg4.py`, fase 4; `gerar_svg5.py`, fase 5; `gerar_svg6.py`, fase 6). O ícone da árvore e do botão vem de `PontaEixo.svg`, desenhado à mão no Inkscape |
 | `icones.ps1` / `icones.cmd` | Geram as imagens a partir dos SVG (requer Inkscape) |
 | `testes/testar.py` | Testes automáticos no SOLIDWORKS (Python + pywin32) |
 

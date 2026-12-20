@@ -72,13 +72,7 @@ save("Canto_raio", svg(64, 64, placa + path(rounded_ngon(c, c, 17, 4, 7), "#ffff
 alivio = poly(ngon(c, c, 17, 4), "#ffffff", AMAR_L, 2.5) + "".join(circ(x, y, 4.5, "#ffffff", AMAR_L, 2.5) for x, y in ngon(c, c, 17, 4)) \
          + poly(ngon(c, c, 17, 4), "#ffffff", "none", 0)
 save("Canto_alivio", svg(64, 64, alivio and placa + alivio))
-# árvore / botão da barra: eixo com ponta sextavada (vista lateral)
-arv = poly([(3, 18), (34, 18), (34, 46), (3, 46)], CORPO, CORPO_L) \
-    + f'<ellipse cx="3" cy="32" rx="2.5" ry="14" fill="{CORPO}" stroke="{CORPO_L}" stroke-width="2.5"/>' \
-    + poly([(34, 21), (52, 21), (52, 43), (34, 43)], AMAR, AMAR_L) \
-    + f'<line x1="34" y1="27.5" x2="52" y2="27.5" stroke="{AMAR_L}" stroke-width="2"/><line x1="34" y1="36.5" x2="52" y2="36.5" stroke="{AMAR_L}" stroke-width="2"/>' \
-    + poly([(52, 21), (57, 24.5), (61, 32), (57, 39.5), (52, 43)], "#fde69a", AMAR_L)
-save("PontaArvore", svg(64, 64, arv))
+# árvore / botão da barra: o ícone é desenhado à mão no Inkscape (imagens/fonte/PontaEixo.svg)
 
 # ---------------- figuras cotadas 220x120 -------------------------------------
 W, H = 220, 120
