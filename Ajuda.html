@@ -68,6 +68,7 @@
   <a href="#oring">Canal de o-ring ISO 3601</a>
   <a href="#gaxeta">Alojamento de gaxeta ISO 5597</a>
   <a href="#chaveta">Rasgo de chaveta DIN 6885</a>
+  <a href="#rosca">Rosca</a>
   <h2>Mais</h2>
   <a href="#erros">Mensagens de erro</a>
   <a href="#limitacoes">Limitações</a>
@@ -317,6 +318,30 @@
 <p class="ex">Ex.: eixo Ø25, a = 5 → Rasgo DIN 6885 A - 8 x 7 x 36 · eixo Ø40 aberto → Rasgo DIN 6885 A - 12 x 8 x 63 (aberto) · furo Ø30 → Rasgo cubo DIN 6885 - 8 x 3,3</p>
 </section>
 
+<section id="rosca">
+<h2>Rosca (métrica, UNC/UNF, G, NPT, R/Rc)</h2>
+<p>Rosca feita só por <b>remoção de material</b>, como no torno: o filete externo no eixo, a partir da face da ponta, ou o filete interno no furo, a partir da face. A rosca é sempre uma <b>medida padronizada</b>. Se o Ø da face não for o da norma, a macro <b>rebaixa o eixo</b> ou <b>alarga o furo</b> no trecho da rosca para a medida padrão mais próxima e avisa na caixa de mensagem do alto da janela. Ela nunca cria uma rosca fora de padrão nem acrescenta material.</p>
+<div class="figs">
+  <figure><img src="imagens/fonte/Fig_rosca_eixo.svg" onerror="this.onerror=null;this.src='imagens/Fig_rosca_eixo.bmp'" alt=""><figcaption>externa, com alívio ISO 4755</figcaption></figure>
+  <figure><img src="imagens/fonte/Fig_rosca_furo.svg" onerror="this.onerror=null;this.src='imagens/Fig_rosca_furo.bmp'" alt=""><figcaption>interna, cega ou passante</figcaption></figure>
+</div>
+<table>
+  <tr><th>Campo</th><th>Significado</th></tr>
+  <tr><td><b>Sistema</b></td><td>Métrica grossa ou fina (ISO 261), UNC ou UNF (ASME B1.1), G cilíndrica para tubos (ISO 228-1), NPT cônica (ASME B1.20.1) ou R / Rc cônica (ISO 7-1).</td></tr>
+  <tr><td><b>Medida pelo Ø da face</b></td><td>Eixo: a maior medida cujo Ø cabe no eixo. Se o eixo for maior que o Ø máximo da rosca, ele é rebaixado. Furo: a menor medida cujo furo (núcleo) aceita o Ø existente. Se o furo for menor que o núcleo, ele é alargado. Na métrica, o automático usa só a <b>1ª escolha</b>. Na fina, o passo é o primeiro da ISO 262; para medidas que não estão nela, o maior passo fino da ISO 261.</td></tr>
+  <tr><td><b>Medida</b></td><td>Lista das medidas do sistema (2ª e 3ª escolha marcadas). Escolher uma desmarca o automático. Uma medida maior que o eixo, ou menor que o furo, é recusada com a sugestão da medida certa.</td></tr>
+  <tr><td><b>Fim da rosca</b> (eixo)</td><td><b>Alívio ISO 4755</b>: canal de Ø dg = d − x, de largura g2, com transição de 30°. <b>Saída de rosca</b>: o filete sai em rampa ao longo de um passo (representação). As cônicas e os furos terminam sempre em saída.</td></tr>
+  <tr><td><b>Sentido</b></td><td>Direita ou esquerda (LH no nome).</td></tr>
+  <tr><td><b>Representação</b></td><td><b>Completa</b>: filete helicoidal de verdade. <b>Leve</b>: só o rebaixo, o chanfro e o alívio, sem a hélice. Reconstrói mais rápido e deixa a rosca para a <i>Rosca cosmética</i> do SOLIDWORKS, que a macro não consegue criar.</td></tr>
+  <tr><td><b>Chanfro de entrada</b></td><td>Eixo: chanfro de 45° até um pouco abaixo do fundo da rosca. Furo: escareado de 90° até 1,05 × D (prática usual).</td></tr>
+  <tr><td><b>Comprimento automático</b> / <b>L</b></td><td>Rosca útil a partir da ponta. Automático: 1,5 × d, limitado pela face (descontado o alívio ou a saída). Nas cônicas, o comprimento da norma (NPT: L2; R: rosca útil; Rc: profundidade).</td></tr>
+  <tr><td><b>Passante (furo)</b></td><td>Rosca em todo o comprimento do furo. Desmarcado: rosca até L, mais 1,5 passo de saída.</td></tr>
+  <tr><td><b>Início da hélice</b></td><td>Gira o começo do filete em torno do eixo.</td></tr>
+</table>
+<p>NPT e R/Rc: cone 1:16 no diâmetro. Na NPT externa, o Ø primitivo na ponta é E0. Na interna, a face fica no plano de aperto manual (E1). Na R externa, o plano de calibre fica ao comprimento de calibre da ponta. Na Rc, o plano de calibre fica na face. Num furo cônico, o Ø existente é aceito até o núcleo no comprimento de aperto manual (NPT) ou de calibre (Rc).</p>
+<p class="ex">Ex.: eixo Ø20 → Rosca M20-6g x 30 · eixo Ø21 → Rosca M20-6g x 30 (eixo rebaixado, com aviso) · furo Ø8,5 cego → Rosca M10-6H x 15 · eixo Ø21,3, NPT → Rosca 1/2-14 NPT · furo Ø18, R → Rosca Rc 1/2</p>
+</section>
+
 <section id="erros">
 <h2>Mensagens de erro</h2>
 <p>A mensagem aparece embaixo da figura (com <b>!</b>) e, depois de criada a feature, em <i>“O que há de errado?”</i>.</p>
@@ -328,6 +353,8 @@
   <tr><td>O plano de orientação deve conter o eixo</td><td>O plano escolhido é perpendicular ao eixo; escolha um que passe por ele, ou nenhum.</td></tr>
   <tr><td>Ø … fora da faixa da norma / não é um furo D da ISO 5597…</td><td>O diâmetro não está na tabela. Desmarque o automático e digite as medidas, ou escolha uma linha na lista.</td></tr>
   <tr><td>… não cabe (… mm livres / a partir da ponta)</td><td>O perfil é mais comprido que a face cilíndrica a partir da ponta. Diminua L ou a distância, ou use um comprimento menor.</td></tr>
+  <tr><td>… não cabe no eixo / no furo (precisaria acrescentar material). Use …</td><td>Rosca: a medida escolhida à mão é maior que o eixo ou menor que o furo. Use a sugerida ou marque <i>Medida pelo Ø da face</i>.</td></tr>
+  <tr><td>Face curta / Furo curto para a rosca… · …saída… não cabe no furo</td><td>Rosca: não cabem dois passos, ou a rosca mais o alívio ou a saída. Diminua L, use <i>Saída de rosca</i> ou marque <i>Passante</i>.</td></tr>
   <tr><td>Profundidade maior que o raio / Rasgo mais largo que o diâmetro</td><td>As medidas manuais não cabem no diâmetro.</td></tr>
   <tr><td>O corte falhou (código …) / O SolidWorks não conseguiu fazer o raio…</td><td>A geometria vizinha impede o corte ou o filete (por exemplo, outra feature no caminho). Mude a ordem das features ou as medidas.</td></tr>
 </table>
@@ -361,6 +388,12 @@
   <tr><td>O-rings ISO 3601</td><td>IS 9975 (Parts 1 e 3)</td></tr>
   <tr><td>ISO 5597</td><td>ISO 5597/1-1980, tabelas 1 e 2 (amostra pública)</td></tr>
   <tr><td>DIN 6885-1</td><td>IS 2048:1983, tabelas 1, 3 e 4</td></tr>
+  <tr><td>Rosca métrica ISO 261 / 262 / 965-1</td><td>IS 4218 (Parts 2 e 4):2001 e IS 14962 (Part 1):2001</td></tr>
+  <tr><td>UNC / UNF</td><td>IS 10952:1984, tabelas 3 e 4</td></tr>
+  <tr><td>G (ISO 228-1)</td><td>IS 2643:2005, tabela 1</td></tr>
+  <tr><td>R / Rc (ISO 7-1)</td><td>IS 554:1999, tabela 1</td></tr>
+  <tr><td>NPT</td><td>NBS Handbook H28 (1957), parte II, tabela VII.2</td></tr>
+  <tr><td>Alívio ISO 4755</td><td>IS 1369 (Part 2):1993</td></tr>
 </table>
 <p>Os links, as páginas e as correções de impressão de cada tabela estão no <code>Leiame.md</code> da pasta da macro e em
 <a href="https://github.com/gilmarbr/Macro_Feature_PontaEixo">github.com/gilmarbr/Macro_Feature_PontaEixo</a>.</p>

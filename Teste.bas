@@ -104,6 +104,9 @@ Private Sub AplicarPedido(pedido As Object, p As ParamsPonta)
     If pedido.Exists("m") Then p.M = Num(pedido("m"))
     If pedido.Exists("prof") Then p.Prof = Num(pedido("prof"))
     If pedido.Exists("z") Then p.Z = CLng(Num(pedido("z")))
+    If pedido.Exists("mao") Then p.Mao = CLng(Num(pedido("mao")))
+    If pedido.Exists("repr") Then p.Repr = CLng(Num(pedido("repr")))
+    If pedido.Exists("chanfro") Then p.Chanfro = CLng(Num(pedido("chanfro")))
 End Sub
 
 ' Número com ponto decimal, qualquer que seja a configuração regional

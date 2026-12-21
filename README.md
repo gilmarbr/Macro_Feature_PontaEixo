@@ -10,7 +10,8 @@ Macro feature em VBA para SOLIDWORKS. Ela gera na ponta de um eixo, ou no furo d
 - **estriado reto ISO 14** e **estriado de evolvente DIN 5480**;
 - **ponta de eixo DIN 748** e **cônica 1:10**;
 - **canal de o-ring** (série métrica ISO 3601 / DIN 3771, radial ou na face) e **alojamento de gaxeta ISO 5597**;
-- **rasgo de chaveta DIN 6885-1**, medido a partir da face da ponta (fechado, no meio da face ou aberto na ponta) ou no furo do cubo.
+- **rasgo de chaveta DIN 6885-1**, medido a partir da face da ponta (fechado, no meio da face ou aberto na ponta) ou no furo do cubo;
+- **rosca** por remoção de material (métrica ISO 261, UNC/UNF, G, NPT e R/Rc), sempre numa medida padrão, com alívio ISO 4755 ou saída e chanfro de entrada.
 
 As tabelas vêm de fontes públicas, citadas no código e no Leiame.
 
@@ -36,6 +37,7 @@ Figuras cotadas que a janela mostra para cada perfil (no eixo e no furo do cubo)
 <tr><td><b>Canal de o-ring ISO 3601</b></td><td><img src="imagens/fonte/Fig_oring_eixo.svg" width="264" alt="Fig_oring_eixo"><br><img src="imagens/fonte/Fig_oring_face.svg" width="264" alt="Fig_oring_face"></td><td><img src="imagens/fonte/Fig_oring_furo.svg" width="264" alt="Fig_oring_furo"></td></tr>
 <tr><td><b>Alojamento de gaxeta ISO 5597</b></td><td><img src="imagens/fonte/Fig_gaxeta_eixo.svg" width="264" alt="Fig_gaxeta_eixo"></td><td><img src="imagens/fonte/Fig_gaxeta_furo.svg" width="264" alt="Fig_gaxeta_furo"></td></tr>
 <tr><td><b>Rasgo de chaveta DIN 6885-1</b></td><td><img src="imagens/fonte/Fig_chaveta_eixo.svg" width="264" alt="Fig_chaveta_eixo"><br><img src="imagens/fonte/Fig_chaveta_aberto.svg" width="264" alt="Fig_chaveta_aberto"></td><td><img src="imagens/fonte/Fig_chaveta_furo.svg" width="264" alt="Fig_chaveta_furo"></td></tr>
+<tr><td><b>Rosca</b></td><td><img src="imagens/fonte/Fig_rosca_eixo.svg" width="264" alt="Fig_rosca_eixo"></td><td><img src="imagens/fonte/Fig_rosca_furo.svg" width="264" alt="Fig_rosca_furo"></td></tr>
 </table>
 
 **Uso rápido:**

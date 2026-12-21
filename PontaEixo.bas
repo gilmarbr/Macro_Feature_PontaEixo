@@ -9,6 +9,8 @@ Attribute VB_Name = "PontaEixo"
 '         (formas E e F) e furo de centro DIN 332-1 (formas A e B).
 ' Fase 3: estriado reto ISO 14 e estriado de evolvente DIN 5480 (30°).
 ' Fase 4: ponta cilíndrica DIN 748 e ponta cônica 1:10 (ISO/R 775).
+' Fase 7: rosca por remoção de material (métrica, UNC/UNF, G, NPT e R/Rc),
+'         com alívio ISO 4755 ou saída de rosca e chanfro de entrada.
 '
 ' O SolidWorks chama swmRebuild a cada reconstrução e swmEditDefinition ao
 ' editar a feature na árvore. Unidades da API: metros e radianos.
@@ -42,6 +44,7 @@ Public Const PERFIL_DIN748 As Long = 10       ' ponta cilíndrica / cônica 1:10
 Public Const PERFIL_ORING As Long = 11        ' canal de o-ring (IS 9975 / ISO 3601)
 Public Const PERFIL_GAXETA As Long = 12       ' alojamento de gaxeta (ISO 5597)
 Public Const PERFIL_CHAVETA As Long = 13      ' rasgo de chaveta (DIN 6885-1)
+Public Const PERFIL_ROSCA As Long = 14        ' rosca (ISO 261, UNC/UNF, G, NPT, R/Rc)
 
 ' Janela de edição. A variável global mantém a página viva depois que
 ' swmEditDefinition retorna.
@@ -67,6 +70,9 @@ Public Type ParamsPonta
     M As Double         ' anel, manual: largura do canal (mm)
     Prof As Double      ' anel, manual: profundidade do canal (mm)
     Z As Long           ' DIN 5480: número de dentes manual (0 = tabela)
+    Mao As Long         ' rosca: 0 = direita, 1 = esquerda
+    Repr As Long        ' rosca: 0 = completa (hélice), 1 = leve (sem hélice)
+    Chanfro As Long     ' rosca: 1 = chanfro (eixo) ou escareado (furo) de entrada
 End Type
 ' Fase 3: ISO 14 usa Forma (0 = série leve, 1 = média) e Medida (d da linha,
 ' no modo manual); DIN 5480 usa Medida (módulo, no modo manual) e Z.
@@ -83,6 +89,11 @@ End Type
 ' 1 = fechado no meio da face, 2 = aberto na ponta (no cubo o rasgo sempre
 ' sai na ponta); L = comprimento (0 = preferido perto de 1,5 x d), no cubo
 ' só vale com Passante = 0; manual: M = largura b e Prof = profundidade t.
+' Fase 7, rosca: Forma = sistema (Roscas.RS_xxx: 0 métrica grossa, 1 fina,
+' 2 UNC, 3 UNF, 4 G, 5 NPT, 6 R/Rc); Modo 0 = medida pelo Ø, 1 = Z é o índice
+' da medida na lista do sistema; L = comprimento útil (0 = automático);
+' Passante = furo roscado em todo o comprimento; Canto (eixo) 0 = alívio
+' ISO 4755, 1 = saída de rosca; Angulo = início da hélice; Mao, Repr, Chanfro.
 
 ' Para empacotar dois Long num Double (CreateBsplineCurve)
 Private Type DuasLong
@@ -138,6 +149,27 @@ Public Type GeoPonta
     LPino As Double     ' DIN 748: comprimento do pino roscado l3 (0 = sem pino)
     RPino As Double     ' DIN 748: raio do pino (d3 / 2)
     RIn As Double       ' o-ring axial: raio interno do canal
+    ' rosca (raios em s = 0; s cresce da ponta para dentro da peça)
+    RSis As Long        ' sistema (Roscas.RS_xxx)
+    RK As Long          ' índice da medida
+    PR As Double        ' passo
+    RMao As Long        ' 1 = direita, -1 = esquerda
+    RLeve As Boolean    ' sem hélice
+    RCham As Boolean    ' chanfro / escareado de entrada
+    RAlfa As Double     ' meio ângulo do perfil (rad)
+    RH As Double        ' altura radial do perfil da ferramenta (raiz até a crista)
+    RW0 As Double       ' meia largura do fundo do perfil
+    RE As Double        ' quanto a ferramenta passa da crista
+    RRaiz0 As Double    ' raio da raiz (eixo: d3; furo: D) em s = 0
+    RCrista0 As Double  ' raio da crista (eixo: d; furo: D1) em s = 0
+    RCone As Double     ' variação do raio por unidade de s (cônicas: ±1/32)
+    RReb As Double      ' raio do rebaixo (eixo) ou do alargamento (furo); 0 = não
+    RSFim As Double     ' fim do trecho rebaixado / alargado
+    RFim As Long        ' eixo: 0 = alívio ISO 4755, 1 = saída de rosca
+    RDg As Double       ' alívio: raio do fundo dg/2
+    RG1 As Double       ' alívio: g1
+    RG2 As Double       ' alívio: g2
+    Aviso As String     ' aviso para a janela (medida ajustada ao padrão)
     Designacao As String
 End Type
 
@@ -230,13 +262,14 @@ End Sub
 '==============================================================================
 Public Function NomesParametros() As Variant
     NomesParametros = Array("Perfil", "Tipo", "Modo", "S", "DArco", "L", "Passante", "Angulo", _
-                            "Canto", "RCanto", "C", "AngC", "R", "Forma", "Medida", "T1", "M", "Prof", "Z")
+                            "Canto", "RCanto", "C", "AngC", "R", "Forma", "Medida", "T1", "M", "Prof", "Z", _
+                            "Mao", "Repr", "Chanfro")
 End Function
 
 Public Function TiposParametros() As Variant
     Dim I_ As Long, D_ As Long
     I_ = swMacroFeatureParamTypeInteger: D_ = swMacroFeatureParamTypeDouble
-    TiposParametros = Array(I_, I_, I_, D_, D_, D_, I_, D_, I_, D_, D_, D_, D_, I_, D_, D_, D_, D_, I_)
+    TiposParametros = Array(I_, I_, I_, D_, D_, D_, I_, D_, I_, D_, D_, D_, D_, I_, D_, D_, D_, D_, I_, I_, I_, I_)
 End Function
 
 ' Valores como texto, sempre com ponto decimal (Str ignora a configuração regional)
@@ -244,7 +277,8 @@ Public Function ValoresParametros(p As ParamsPonta) As Variant
     ValoresParametros = Array(Txt(p.Perfil), Txt(p.Tipo), Txt(p.Modo), Txt(p.S), Txt(p.DArco), _
                               Txt(p.L), Txt(p.Passante), Txt(p.Angulo), Txt(p.Canto), _
                               Txt(p.RCanto), Txt(p.C), Txt(p.AngC), Txt(p.R), Txt(p.Forma), _
-                              Txt(p.Medida), Txt(p.T1), Txt(p.M), Txt(p.Prof), Txt(p.Z))
+                              Txt(p.Medida), Txt(p.T1), Txt(p.M), Txt(p.Prof), Txt(p.Z), _
+                              Txt(p.Mao), Txt(p.Repr), Txt(p.Chanfro))
 End Function
 
 Private Function Txt(ByVal x As Double) As String
@@ -267,6 +301,7 @@ Public Sub ParametrosPadrao(p As ParamsPonta)
     p.Canto = 0: p.RCanto = 0
     p.C = 1: p.AngC = 45: p.R = 1
     p.Forma = 0: p.Medida = 0: p.T1 = 0: p.M = 0: p.Prof = 0: p.Z = 0
+    p.Mao = 0: p.Repr = 0: p.Chanfro = 1
 End Sub
 
 Public Sub LerParametros(swData As SldWorks.MacroFeatureData, p As ParamsPonta)
@@ -292,6 +327,10 @@ Public Sub LerParametros(swData As SldWorks.MacroFeatureData, p As ParamsPonta)
     d = p.M: swData.GetDoubleByName "M", d: p.M = d
     d = p.Prof: swData.GetDoubleByName "Prof", d: p.Prof = d
     i = p.Z: swData.GetIntegerByName "Z", i: p.Z = i
+    ' fase 7
+    i = p.Mao: swData.GetIntegerByName "Mao", i: p.Mao = i
+    i = p.Repr: swData.GetIntegerByName "Repr", i: p.Repr = i
+    i = p.Chanfro: swData.GetIntegerByName "Chanfro", i: p.Chanfro = i
 End Sub
 
 Public Sub GravarParametros(swData As SldWorks.MacroFeatureData, p As ParamsPonta)
@@ -314,6 +353,9 @@ Public Sub GravarParametros(swData As SldWorks.MacroFeatureData, p As ParamsPont
     swData.SetDoubleByName "M", p.M
     swData.SetDoubleByName "Prof", p.Prof
     swData.SetIntegerByName "Z", p.Z
+    swData.SetIntegerByName "Mao", p.Mao
+    swData.SetIntegerByName "Repr", p.Repr
+    swData.SetIntegerByName "Chanfro", p.Chanfro
 End Sub
 
 '==============================================================================
@@ -467,6 +509,8 @@ Public Function CalcularPonta(swFace As SldWorks.Face2, swPonta As SldWorks.Face
             msg = CalcularGaxeta(p, g, d, disp)
         Case PERFIL_CHAVETA
             msg = CalcularChaveta(p, g, d, disp)
+        Case PERFIL_ROSCA
+            msg = CalcularRosca(p, g, d, disp)
         Case Else
             msg = "Perfil desconhecido (" & p.Perfil & ")."
     End Select
@@ -990,6 +1034,135 @@ Private Function CalcularChaveta(p As ParamsPonta, g As GeoPonta, ByVal d As Dou
     g.Designacao = nome
 End Function
 
+' Rosca (fase 7). Medida padrão pelo Ø (ou a escolhida na lista); a macro só
+' remove material: o eixo maior que d é rebaixado e o furo menor que D1 é
+' alargado no trecho da rosca, com aviso. Medida manual que precisaria de
+' material a mais é recusada.
+Private Function CalcularRosca(p As ParamsPonta, g As GeoPonta, ByVal d As Double, ByVal disp As Double) As String
+    Dim sis As Long, k As Long, v As Variant, pf As Variant, al As Variant, Pa As Double, conica As Boolean
+    Dim LU As Double, ext As Double, nome As String, sug As Long, dNom As Double, rAtual As Double
+
+    sis = p.Forma: If sis < RS_MGROSSA Or sis > RS_R Then sis = RS_MGROSSA
+    conica = EhConica(sis)
+    If p.Modo = 0 Then
+        k = SugerirRosca(sis, d, g.EhCubo)
+        If k < 0 Then
+            If g.EhCubo Then
+                CalcularRosca = "Furo Ø" & Fmt(d) & " maior que a maior rosca " & NomeSistema(sis) & " da tabela."
+            Else
+                CalcularRosca = "Eixo Ø" & Fmt(d) & " menor que a menor rosca " & NomeSistema(sis) & " da tabela."
+            End If
+            Exit Function
+        End If
+    Else
+        k = p.Z
+        If k < 0 Or k >= NumRoscas(sis) Then CalcularRosca = "Escolha a medida da rosca na lista.": Exit Function
+        If Not RoscaCabe(sis, k, d, g.EhCubo) Then
+            nome = DesignacaoRosca(sis, k, g.EhCubo, False)
+            sug = SugerirRosca(sis, d, g.EhCubo)
+            If g.EhCubo Then
+                CalcularRosca = nome & " não cabe no furo Ø" & Fmt(d) & " (o furo já é maior que o da rosca)."
+            Else
+                CalcularRosca = nome & " não cabe no eixo Ø" & Fmt(d) & " (precisaria acrescentar material)."
+            End If
+            If sug >= 0 Then CalcularRosca = CalcularRosca & " Use " & DesignacaoRosca(sis, sug, g.EhCubo, False) & "."
+            Exit Function
+        End If
+    End If
+
+    v = DadosRosca(sis, k)
+    Pa = v(0): dNom = v(1)
+    pf = PerfilRosca(sis, g.EhCubo)
+    g.RSis = sis: g.RK = k
+    g.PR = Pa * MM
+    If p.Mao = 1 Then g.RMao = -1 Else g.RMao = 1
+    g.RLeve = (p.Repr = 1)
+    g.RCham = (p.Chanfro <> 0)
+    g.RAlfa = pf(0) * Pi() / 180
+    g.RH = pf(1) * Pa * MM
+    g.RW0 = pf(2) * Pa * MM
+    g.RE = pf(3) * Pa * MM
+    g.RReb = 0: g.Aviso = "": g.Passante = False
+    nome = DesignacaoRosca(sis, k, g.EhCubo, p.Mao = 1)
+
+    If Not g.EhCubo Then
+        g.RRaiz0 = v(9) * MM: g.RCrista0 = v(11) * MM
+        If conica Then g.RCone = 1 / 32 Else g.RCone = 0
+        If d > v(3) + 0.001 Then
+            g.RReb = v(3) / 2 * MM
+            g.Aviso = "Ø" & Fmt(d) & " não é padrão: o eixo será rebaixado para Ø" & Fmt(v(3)) & _
+                      " no trecho da rosca (" & nome & ")."
+        End If
+        ' fim da rosca: alívio ISO 4755 ou saída de rosca (cônicas: sempre saída)
+        g.RFim = 1
+        If Not conica And p.Canto = 0 Then
+            al = AlivioISO4755(Pa)
+            If Not IsEmpty(al) Then
+                g.RFim = 0
+                g.RDg = (dNom - al(0)) / 2 * MM: g.RG1 = al(1) * MM: g.RG2 = al(2) * MM
+            End If
+        End If
+        If g.RFim = 0 Then ext = al(2) Else ext = 1.5 * Pa      ' saída: uma volta + meio perfil
+        If conica Then
+            If p.L > 0 Then LU = p.L Else LU = v(7)
+        ElseIf p.L > 0 Then
+            LU = p.L
+        Else
+            LU = Min2(1.5 * dNom, disp - ext)
+        End If
+        If LU < 2 * Pa - 0.001 Then
+            CalcularRosca = "Face curta para a rosca " & nome & " (" & Fmt(disp) & " mm a partir da ponta)."
+            Exit Function
+        End If
+        If LU + ext > disp + 0.001 Then
+            CalcularRosca = "Rosca de " & Fmt(LU) & " mm + " & IIf(g.RFim = 0, "alívio", "saída") & " de " & _
+                            Fmt(ext) & " mm não cabe na face (" & Fmt(disp) & " mm a partir da ponta)."
+            Exit Function
+        End If
+        g.L = LU * MM
+        g.RSFim = (LU + ext) * MM
+    Else
+        g.RRaiz0 = v(10) * MM: g.RCrista0 = v(12) * MM
+        If conica Then g.RCone = -1 / 32 Else g.RCone = 0
+        g.RFim = 1
+        If Not conica And d < v(4) - 0.001 Then
+            g.RReb = v(4) / 2 * MM
+            g.Aviso = "Ø" & Fmt(d) & " não é padrão: o furo será alargado para Ø" & Fmt(v(4)) & _
+                      " no trecho da rosca (" & nome & ")."
+        End If
+        If conica Then
+            If p.L > 0 Then LU = p.L Else LU = v(8)
+        ElseIf p.Passante <> 0 Then
+            g.Passante = True
+            LU = disp
+        ElseIf p.L > 0 Then
+            LU = p.L
+        Else
+            LU = Min2(1.5 * dNom, disp - 1.5 * Pa)
+        End If
+        If LU < 2 * Pa - 0.001 Then
+            CalcularRosca = "Furo curto para a rosca " & nome & " (" & Fmt(disp) & " mm a partir da face)."
+            Exit Function
+        End If
+        If Not g.Passante And LU + 1.5 * Pa > disp + 0.001 Then
+            CalcularRosca = "Rosca de " & Fmt(LU) & " mm + saída de " & Fmt(1.5 * Pa) & " mm não cabe no furo (" & _
+                            Fmt(disp) & " mm). Marque ""Passante"" se o furo atravessa a peça."
+            Exit Function
+        End If
+        g.L = LU * MM
+        If g.Passante Then g.RSFim = g.Disp + FOLGA Else g.RSFim = (LU + 1.5 * Pa) * MM
+    End If
+    If g.RSFim >= g.Disp - TOLM Then g.RSFim = g.Disp + FOLGA
+
+    g.Designacao = "Rosca " & nome
+    If Not g.Passante And Not (conica And p.L <= 0) Then g.Designacao = g.Designacao & " x " & Fmt(LU)
+    If g.RLeve Then g.Designacao = g.Designacao & " (leve)"
+End Function
+
+Private Function NomeSistema(ByVal sis As Long) As String
+    NomeSistema = Choose(sis + 1, "métrica grossa", "métrica fina", "UNC", "UNF", "G", "NPT", "R/Rc")
+End Function
+
 ' Mede a extensão da face ao longo do eixo projetando centros de arestas
 ' circulares e vértices.
 Private Function ExtensaoAxial(swFace As SldWorks.Face2, o0() As Double, eixo() As Double, _
@@ -1266,6 +1439,9 @@ Public Function ConstruirFerramentas(swApp As SldWorks.SldWorks, g As GeoPonta) 
             ReDim lst(0)
             Set lst(0) = FerramentaChaveta(swMod, swMath, g)
             If lst(0) Is Nothing Then Exit Function
+
+        Case PERFIL_ROSCA
+            If Not FerramentasRosca(swMod, g, lst) Then Exit Function
 
         Case PERFIL_QUADRADO, PERFIL_SEXTAVADO, PERFIL_DOIS_PLANOS
             If g.EhCubo Then
@@ -1868,6 +2044,259 @@ Private Function Arco(swMod As SldWorks.Modeler, centro() As Double, eixo() As D
     Set c = swMod.CreateArc(AV(centro), AV(eixo), raio, AV(a), AV(b))
     If c Is Nothing Then Exit Function
     Set Arco = c.CreateTrimmedCurve2(a(0), a(1), a(2), b(0), b(1), b(2))
+End Function
+
+'==============================================================================
+' Rosca (fase 7): rebaixo do eixo / alargamento do furo, cone das cristas
+' (cônicas), chanfro ou escareado de entrada, alívio ISO 4755 e a ferramenta
+' helicoidal. Tudo coaxial à face; s = distância da ponta ao longo de W.
+'==============================================================================
+Private Function FerramentasRosca(swMod As SldWorks.Modeler, g As GeoPonta, lst() As SldWorks.Body2) As Boolean
+    Dim n As Long, b As SldWorks.Body2, P As Double, conica As Boolean, rFora As Double
+    Dim s0 As Double, s1 As Double, sT As Double, rAt As Double, rCh As Double, rampa As Double
+    Dim rr As Double, rt As Double, wt As Double, rho() As Double, ax() As Double
+
+    P = g.PR: conica = (g.RCone <> 0)
+    rFora = g.R + FOLGA
+    If g.RReb > rFora - FOLGA Then rFora = g.RReb + FOLGA
+    ReDim lst(0): n = 0
+
+    If Not g.EhCubo Then
+        ' rebaixo até o Ø padrão no trecho da rosca
+        If g.RReb > 0 Then
+            Set b = Diferenca(CilS(swMod, g, -FOLGA, g.RSFim, rFora), CilS(swMod, g, -2 * FOLGA, g.RSFim + FOLGA, g.RReb))
+            If b Is Nothing Then Exit Function
+            Juntar lst, n, b
+        End If
+        ' cônica: tira o que fica fora do cone das cristas
+        If conica Then
+            s1 = g.L + 1.5 * P
+            If s1 >= g.Disp - TOLM Then s1 = g.Disp + FOLGA
+            Set b = Diferenca(CilS(swMod, g, -FOLGA, s1, rFora), _
+                              ConeS(swMod, g, -2 * FOLGA, g.RCrista0 - 2 * FOLGA * g.RCone, s1 + FOLGA, g.RCrista0 + (s1 + FOLGA) * g.RCone))
+            If b Is Nothing Then Exit Function
+            Juntar lst, n, b
+        End If
+        ' chanfro de 45° até um pouco abaixo da raiz
+        If g.RCham Then
+            If conica Then
+                rAt = g.RCrista0
+            ElseIf g.RReb > 0 Then
+                rAt = g.RReb
+            Else
+                rAt = g.R
+            End If
+            rCh = g.RRaiz0 - 0.1 * P
+            If rCh > 0 And rAt - rCh > TOLM Then
+                s0 = -Min2(FOLGA, 0.5 * rCh)
+                s1 = rAt - rCh + 0.0001
+                Set b = Diferenca(CilS(swMod, g, s0, s1, rFora), ConeS(swMod, g, 1.5 * s0, rCh + 1.5 * s0, s1 + FOLGA, rCh + s1 + FOLGA))
+                If b Is Nothing Then Exit Function
+                Juntar lst, n, b
+            End If
+        End If
+        ' alívio ISO 4755: transição de 30° de d até dg, fundo dg até g2
+        If g.RFim = 0 Then
+            s0 = g.L: s1 = g.L + g.RG2: sT = g.L + (g.RG2 - g.RG1)
+            If s1 >= g.Disp - TOLM Then s1 = g.Disp + FOLGA
+            Set b = Diferenca(CilS(swMod, g, s0, s1, rFora), _
+                              ConeS(swMod, g, s0 - FOLGA, g.RCrista0 + FOLGA * Tan(Pi() / 6), sT, g.RDg))
+            Set b = Diferenca(b, CilS(swMod, g, s0, s1 + FOLGA, g.RDg))
+            If b Is Nothing Then Exit Function
+            Juntar lst, n, b
+        End If
+        ' hélice
+        If Not g.RLeve Then
+            rr = g.RRaiz0: rt = rr + g.RH + g.RE
+            wt = g.RW0 + Tan(g.RAlfa) * (g.RH + g.RE)
+            ReDim rho(3): ReDim ax(3)
+            rho(0) = rr: ax(0) = -g.RW0
+            rho(1) = rr: ax(1) = g.RW0
+            rho(2) = rt: ax(2) = wt
+            rho(3) = rt: ax(3) = -wt
+            If g.RFim = 0 Then
+                s1 = g.L + (g.RG2 - g.RG1) + g.RG1 / 2: rampa = 0
+            Else
+                s1 = g.L + P: rampa = g.RH + g.RE
+            End If
+            Set b = FerramentaHelice(swMod, g, rho, ax, -P, s1, rampa, g.L)
+            If b Is Nothing Then Exit Function
+            Juntar lst, n, b
+        End If
+    Else
+        ' alargamento do furo até D1 no trecho da rosca
+        If g.RReb > 0 Then
+            Set b = CilS(swMod, g, -FOLGA, g.RSFim, g.RReb)
+            If b Is Nothing Then Exit Function
+            Juntar lst, n, b
+        End If
+        ' cônica: furo cônico no núcleo (cristas da rosca interna)
+        If conica Then
+            s1 = g.L + 1.5 * P
+            Set b = ConeS(swMod, g, -FOLGA, g.RCrista0 - FOLGA * g.RCone, s1, g.RCrista0 + s1 * g.RCone)
+            If b Is Nothing Then Exit Function
+            Juntar lst, n, b
+        End If
+        ' escareado de 90° até Ø 1,05 D na face
+        If g.RCham Then
+            rCh = 1.05 * g.RRaiz0
+            If conica Then
+                rAt = g.RCrista0
+            ElseIf g.RReb > 0 Then
+                rAt = g.RReb
+            Else
+                rAt = g.R
+            End If
+            If rCh > rAt + TOLM Then
+                Set b = ConeS(swMod, g, -FOLGA, rCh + FOLGA, rCh - 0.9 * rAt, 0.9 * rAt)
+                If b Is Nothing Then Exit Function
+                Juntar lst, n, b
+            End If
+        End If
+        ' hélice
+        If Not g.RLeve Then
+            rr = g.RRaiz0: rt = rr - g.RH - g.RE
+            wt = g.RW0 + Tan(g.RAlfa) * (g.RH + g.RE)
+            ReDim rho(3): ReDim ax(3)
+            rho(0) = rt: ax(0) = -wt
+            rho(1) = rt: ax(1) = wt
+            rho(2) = rr: ax(2) = g.RW0
+            rho(3) = rr: ax(3) = -g.RW0
+            If g.Passante Then
+                s1 = g.Disp + P: rampa = 0
+            Else
+                s1 = g.L + P: rampa = -(g.RH + g.RE)
+            End If
+            Set b = FerramentaHelice(swMod, g, rho, ax, -P, s1, rampa, g.L)
+            If b Is Nothing Then Exit Function
+            Juntar lst, n, b
+        End If
+    End If
+    If n = 0 Then Exit Function
+    FerramentasRosca = True
+End Function
+
+' Ferramenta helicoidal: o perfil (raio rho(i) e deslocamento axial ax(i) em
+' s = 0) percorre a hélice de s0 a s1 (passo g.PR, sentido g.RMao, início em U
+' já girado pelo ângulo). O raio de cada vértice é rho + RCone.s, mais a rampa
+' (em cosseno) entre sR e s1 para a saída da rosca.
+' Cada face lateral é uma B-spline regrada: cúbica ao longo da hélice (arcos
+' de Bézier de 45°, alça 4/3.tan(dtheta/4) que segue o círculo) e linear entre
+' dois vértices. As tampas são planas. As folhas são costuradas num sólido.
+Private Function FerramentaHelice(swMod As SldWorks.Modeler, g As GeoPonta, rho() As Double, ax() As Double, _
+                                  ByVal s0 As Double, ByVal s1 As Double, ByVal rampa As Double, _
+                                  ByVal sR As Double) As SldWorks.Body2
+    Const POR_VOLTA As Long = 8
+    Dim nv As Long, nseg As Long, np As Long, dth As Double, kx As Double, q As Double, h As Double
+    Dim i As Long, j As Long, c As Long, k As Long, th As Double, s As Double, r As Double, drs As Double
+    Dim u As Double, ra As Double, dra As Double, cs As Double, sn As Double
+    Dim pt() As Double, dv() As Double, cp() As Double
+    Dim folhas() As SldWorks.Body2, swSurf As SldWorks.Surface, crv() As SldWorks.Curve
+    Dim props(3) As Double, uk() As Double, vk(3) As Double, ctrl() As Double, uv(3) As Double
+    Dim a() As Double, b() As Double, e1() As Double, e2() As Double, nrm() As Double, cen() As Double
+    Dim vRes As Variant, vF As Variant, vC As Variant, errCode As Long, swBody As SldWorks.Body2
+    Dim vP As Variant, vU As Variant, vV As Variant, vX As Variant, vR As Variant
+
+    nv = UBound(rho) + 1
+    nseg = -Int(-((s1 - s0) / g.PR) * POR_VOLTA)
+    If nseg < 4 Then nseg = 4
+    np = 3 * nseg + 1
+    dth = g.RMao * 2 * Pi() * ((s1 - s0) / g.PR) / nseg
+    kx = (4 / 3 * Tan(Abs(dth) / 4)) / (Abs(dth) / 3)
+    q = (s1 - s0) / (nseg * dth)                 ' ds/dtheta (com sinal)
+    h = dth / 3
+
+    ' pontos de controle: cp(vértice, índice, xyz)
+    ReDim cp(nv - 1, np - 1, 2)
+    ReDim pt(nseg, 2): ReDim dv(nseg, 2)
+    For i = 0 To nv - 1
+        For j = 0 To nseg
+            s = s0 + (s1 - s0) * j / nseg
+            th = dth * j
+            ra = 0: dra = 0
+            If rampa <> 0 And s > sR And s1 > sR Then
+                u = (s - sR) / (s1 - sR)
+                ra = rampa * (1 - Cos(Pi() * u)) / 2
+                dra = rampa * Pi() / 2 * Sin(Pi() * u) / (s1 - sR)
+            End If
+            r = rho(i) + g.RCone * s + ra
+            drs = (g.RCone + dra) * q
+            cs = Cos(th): sn = Sin(th)
+            For c = 0 To 2
+                pt(j, c) = g.Origem(c) + g.W(c) * (s + ax(i)) + g.U(c) * r * cs + g.V(c) * r * sn
+                dv(j, c) = g.W(c) * q + g.U(c) * (drs * cs - kx * r * sn) + g.V(c) * (drs * sn + kx * r * cs)
+            Next
+        Next
+        For j = 0 To nseg - 1
+            For c = 0 To 2
+                cp(i, 3 * j, c) = pt(j, c)
+                cp(i, 3 * j + 1, c) = pt(j, c) + h * dv(j, c)
+                cp(i, 3 * j + 2, c) = pt(j + 1, c) - h * dv(j + 1, c)
+            Next
+        Next
+        For c = 0 To 2: cp(i, np - 1, c) = pt(nseg, c): Next
+    Next
+
+    ' nós ao longo da hélice: 0 0 0 0 1 1 1 ... nseg nseg nseg nseg
+    ReDim uk(np + 3)
+    For k = 0 To 3: uk(k) = 0: uk(np + k) = nseg: Next
+    For j = 1 To nseg - 1
+        For k = 0 To 2: uk(4 + 3 * (j - 1) + k) = j: Next
+    Next
+    vk(0) = 0: vk(1) = 0: vk(2) = 1: vk(3) = 1
+    ' formato observado na API: (ordem u, ordem v), (2, nº de pontos em u),
+    ' (periodicidade), (dimensão); pontos com u variando mais rápido
+    props(0) = Empacotar(4, 2): props(1) = Empacotar(2, np)
+    props(2) = Empacotar(0, 0): props(3) = Empacotar(3, 0)
+    uv(0) = 0: uv(1) = nseg: uv(2) = 0: uv(3) = 1: vR = uv
+
+    ReDim folhas(nv + 1)
+    ReDim ctrl(6 * np - 1)
+    For i = 0 To nv - 1
+        k = 0
+        For c = 0 To 1
+            For j = 0 To np - 1
+                ctrl(k) = cp((i + c) Mod nv, j, 0): ctrl(k + 1) = cp((i + c) Mod nv, j, 1): ctrl(k + 2) = cp((i + c) Mod nv, j, 2)
+                k = k + 3
+            Next
+        Next
+        vP = props: vU = uk: vV = vk: vX = ctrl
+        Set swSurf = swMod.CreateBsplineSurface(vP, vU, vV, vX)
+        If swSurf Is Nothing Then Log "hélice: superfície " & i & " nula": Exit Function
+        Set folhas(i) = swMod.CreateSheetFromSurface(swSurf, vR)
+        If folhas(i) Is Nothing Then Log "hélice: folha " & i & " nula": Exit Function
+    Next
+
+    ' tampas planas nas duas pontas
+    For k = 0 To 1
+        j = IIf(k = 0, 0, np - 1)
+        ReDim crv(nv - 1)
+        cen = Vec(0, 0, 0)
+        For i = 0 To nv - 1
+            a = Vec(cp(i, j, 0), cp(i, j, 1), cp(i, j, 2))
+            b = Vec(cp((i + 1) Mod nv, j, 0), cp((i + 1) Mod nv, j, 1), cp((i + 1) Mod nv, j, 2))
+            Set crv(i) = Linha(swMod, a, b)
+            If crv(i) Is Nothing Then Log "hélice: aresta da tampa nula": Exit Function
+            cen = VAdd(cen, VScl(a, 1 / nv))
+        Next
+        a = Vec(cp(0, j, 0), cp(0, j, 1), cp(0, j, 2))
+        e1 = VSub(Vec(cp(1, j, 0), cp(1, j, 1), cp(1, j, 2)), a)
+        e2 = VSub(Vec(cp(nv - 1, j, 0), cp(nv - 1, j, 1), cp(nv - 1, j, 2)), a)
+        nrm = VNorm(VCross(e1, e2))
+        e1 = VNorm(e1)
+        Set swSurf = swMod.CreatePlanarSurface2(AV(cen), AV(nrm), AV(e1))
+        If swSurf Is Nothing Then Exit Function
+        vC = crv
+        Set folhas(nv + k) = swSurf.CreateTrimmedSheet4(vC, True)
+        If folhas(nv + k) Is Nothing Then Log "hélice: tampa nula": Exit Function
+    Next
+
+    vF = folhas
+    vRes = swMod.CreateBodiesFromSheets2(vF, 0, 0.000001, errCode)
+    If Not IsArray(vRes) Then Log "hélice: costura falhou (" & errCode & ")": Exit Function
+    Set swBody = vRes(0)
+    If swBody.GetType <> swSolidBody Then Log "hélice: costura não deu sólido": Exit Function
+    Set FerramentaHelice = swBody
 End Function
 
 ' IDs estáveis para faces e arestas novas (evita referências perdidas em

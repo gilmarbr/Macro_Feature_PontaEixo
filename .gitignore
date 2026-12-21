@@ -17,3 +17,4 @@
 !imagens/fonte/*.svg
 !imagens/fonte/*.py
 !testes/testar.py
+!testes/testar_rosca.py

@@ -134,6 +134,21 @@ Private Const ID_NUM_L_CH As Long = 191
 Private Const ID_CHK_PASS_CH As Long = 192
 Private Const ID_LBL_ANG_CH As Long = 193
 Private Const ID_NUM_ANG_CH As Long = 194
+' fase 7: rosca
+Private Const ID_GRP_ROSCA As Long = 200
+Private Const ID_CBO_SIS_RS As Long = 201
+Private Const ID_CHK_AUTO_RS As Long = 202
+Private Const ID_CBO_MED_RS As Long = 203
+Private Const ID_CHK_L_RS As Long = 204
+Private Const ID_LBL_L_RS As Long = 205
+Private Const ID_NUM_L_RS As Long = 206
+Private Const ID_CHK_PASS_RS As Long = 207
+Private Const ID_CBO_FIM_RS As Long = 208
+Private Const ID_CBO_MAO_RS As Long = 209
+Private Const ID_CBO_REPR_RS As Long = 210
+Private Const ID_CHK_CHAN_RS As Long = 211
+Private Const ID_LBL_ANG_RS As Long = 212
+Private Const ID_NUM_ANG_RS As Long = 213
 
 ' Estado
 Private swApp As SldWorks.SldWorks
@@ -256,6 +271,23 @@ Private numLCh As SldWorks.PropertyManagerPageNumberbox
 Private chkPassCh As SldWorks.PropertyManagerPageCheckbox
 Private lblAngCh As SldWorks.PropertyManagerPageLabel
 Private numAngCh As SldWorks.PropertyManagerPageNumberbox
+' fase 7: rosca
+Private grpRosca As SldWorks.PropertyManagerPageGroup
+Private cboSisRs As SldWorks.PropertyManagerPageCombobox
+Private chkAutoRs As SldWorks.PropertyManagerPageCheckbox
+Private cboMedRs As SldWorks.PropertyManagerPageCombobox
+Private chkLRs As SldWorks.PropertyManagerPageCheckbox
+Private lblLRs As SldWorks.PropertyManagerPageLabel
+Private numLRs As SldWorks.PropertyManagerPageNumberbox
+Private chkPassRs As SldWorks.PropertyManagerPageCheckbox
+Private cboFimRs As SldWorks.PropertyManagerPageCombobox
+Private cboMaoRs As SldWorks.PropertyManagerPageCombobox
+Private cboReprRs As SldWorks.PropertyManagerPageCombobox
+Private chkChanRs As SldWorks.PropertyManagerPageCheckbox
+Private lblAngRs As SldWorks.PropertyManagerPageLabel
+Private numAngRs As SldWorks.PropertyManagerPageNumberbox
+Private mSisLista As Long         ' sistema de rosca cuja lista está carregada (-1 = nenhum)
+Private mAvisoAtual As String     ' aviso de rosca mostrado na caixa de mensagem
 
 '==============================================================================
 ' Abertura
@@ -352,6 +384,7 @@ Private Sub Mostrar()
     SelecionarObjeto swModel, mPlano, MARCA_PLANO
     mAberta = True
     mPerfilVisivel = -1
+    mAvisoAtual = ""
     Rastro "Show"
     swPage.Show
     Rastro "Show ok"
@@ -401,7 +434,8 @@ Private Function CriarPagina() As Boolean
     v = Array("Quadrado DIN 79", "Sextavado", "Dois planos (chave)", "Chanfro", "Raio DIN 250", _
               "Canal p/ anel DIN 471/472", "Alívio DIN 509 (encosto)", "Furo de centro DIN 332", _
               "Estriado reto ISO 14", "Estriado evolvente DIN 5480", "Ponta DIN 748 / cônica 1:10", _
-              "Canal de o-ring ISO 3601", "Alojamento de gaxeta ISO 5597", "Rasgo de chaveta DIN 6885")
+              "Canal de o-ring ISO 3601", "Alojamento de gaxeta ISO 5597", "Rasgo de chaveta DIN 6885", _
+              "Rosca (métrica, UNC/UNF, G, NPT, R)")
     ReDim itens(UBound(v)): For k = 0 To UBound(v): itens(k) = v(k): Next
     v = itens: cboPerfil.AddItems v
     cboPerfil.Height = 290
@@ -727,6 +761,47 @@ Private Function CriarPagina() As Boolean
                    "0 = rasgo voltado para a normal do plano de orientação (ou para +Y)")
     numAngCh.SetRange2 swNumberBox_Angle, -2 * Pi(), 2 * Pi(), True, Pi() / 12, Pi() / 4, Pi() / 180
 
+    ' --- Rosca -----------------------------------------------------------------
+    Rastro "grpRosca"
+    Set grpRosca = swPage.AddGroupBox(ID_GRP_ROSCA, "Rosca", grpOpc): Set grp = grpRosca
+    Set cboSisRs = grp.AddControl(ID_CBO_SIS_RS, CInt(swControlType_Combobox), "Sistema", CInt(swControlAlign_Indent), ctl, _
+                   "Norma da rosca. Só medidas padronizadas (1ª escolha na métrica)")
+    v = Array("Métrica grossa ISO 261", "Métrica fina ISO 261", "UNC (ASME B1.1)", "UNF (ASME B1.1)", _
+              "G - gás cilíndrica ISO 228", "NPT cônica (ASME B1.20.1)", "R / Rc cônica ISO 7")
+    ReDim itens(UBound(v)): For k = 0 To UBound(v): itens(k) = v(k): Next
+    v = itens: cboSisRs.AddItems v
+    cboSisRs.Height = 120
+    Set chkAutoRs = grp.AddControl(ID_CHK_AUTO_RS, CInt(swControlType_Checkbox), "Medida pelo Ø da face", _
+                    CInt(swControlAlign_Indent), ctl, "Escolhe a medida padrão mais próxima: rebaixa o eixo ou alarga o furo quando o Ø não é padrão")
+    Set cboMedRs = grp.AddControl(ID_CBO_MED_RS, CInt(swControlType_Combobox), "Medida", CInt(swControlAlign_Indent), ctl, _
+                   "Medidas padronizadas do sistema escolhido")
+    cboMedRs.Height = 200
+    mSisLista = -1
+    Set cboFimRs = grp.AddControl(ID_CBO_FIM_RS, CInt(swControlType_Combobox), "Fim da rosca", CInt(swControlAlign_Indent), ctl, _
+                   "Eixo: alívio ISO 4755 ou saída de rosca (as cônicas e os furos terminam sempre em saída)")
+    v = Array("Alívio ISO 4755", "Saída de rosca"): ReDim itens(1): itens(0) = v(0): itens(1) = v(1)
+    v = itens: cboFimRs.AddItems v
+    Set cboMaoRs = grp.AddControl(ID_CBO_MAO_RS, CInt(swControlType_Combobox), "Sentido", CInt(swControlAlign_Indent), ctl, "Sentido da hélice")
+    v = Array("Rosca direita", "Rosca esquerda (LH)"): ReDim itens(1): itens(0) = v(0): itens(1) = v(1)
+    v = itens: cboMaoRs.AddItems v
+    Set cboReprRs = grp.AddControl(ID_CBO_REPR_RS, CInt(swControlType_Combobox), "Representação", CInt(swControlAlign_Indent), ctl, _
+                    "Leve: só rebaixo, chanfro e alívio, sem a hélice (modelo mais rápido)")
+    v = Array("Completa (hélice)", "Leve (sem hélice)"): ReDim itens(1): itens(0) = v(0): itens(1) = v(1)
+    v = itens: cboReprRs.AddItems v
+    Set chkChanRs = grp.AddControl(ID_CHK_CHAN_RS, CInt(swControlType_Checkbox), "Chanfro de entrada (eixo 45°, furo 90°)", _
+                    CInt(swControlAlign_Indent), ctl, "Eixo: chanfro de 45° até o fundo da rosca. Furo: escareado de 90° até 1,05 x D")
+    Set chkLRs = grp.AddControl(ID_CHK_L_RS, CInt(swControlType_Checkbox), "Comprimento automático", _
+                 CInt(swControlAlign_Indent), ctl, "1,5 x d limitado pela face; nas cônicas, o comprimento da norma")
+    Set lblLRs = grp.AddControl(ID_LBL_L_RS, CInt(swControlType_Label), "Comprimento útil da rosca:", CInt(swControlAlign_Indent), ctl, "")
+    Set numLRs = grp.AddControl(ID_NUM_L_RS, CInt(swControlType_Numberbox), "L", CInt(swControlAlign_Indent), ctl, "")
+    numLRs.SetRange2 swNumberBox_Length, 0.0005, 2, True, 0.001, 0.005, 0.0001
+    Set chkPassRs = grp.AddControl(ID_CHK_PASS_RS, CInt(swControlType_Checkbox), "Passante (furo)", _
+                    CInt(swControlAlign_Indent), ctl, "Rosca em todo o comprimento do furo")
+    Set lblAngRs = grp.AddControl(ID_LBL_ANG_RS, CInt(swControlType_Label), "Início da hélice (ângulo):", CInt(swControlAlign_Indent), ctl, "")
+    Set numAngRs = grp.AddControl(ID_NUM_ANG_RS, CInt(swControlType_Numberbox), "Ângulo", CInt(swControlAlign_Indent), ctl, _
+                   "Gira o início da rosca em torno do eixo")
+    numAngRs.SetRange2 swNumberBox_Angle, -2 * Pi(), 2 * Pi(), True, Pi() / 12, Pi() / 4, Pi() / 180
+
     Rastro "pagina montada"
     CriarPagina = True
 End Function
@@ -814,7 +889,36 @@ Private Sub PreencherControles()
     If mP.L > 0 Then numLCh.Value = mP.L * 0.001 Else numLCh.Value = 0.04
     chkPassCh.Checked = (mP.Passante <> 0)
     numAngCh.Value = mP.Angulo * Pi() / 180
+    ' fase 7
+    k = IIf(mP.Perfil = PERFIL_ROSCA, mP.Forma, 0): If k < 0 Or k > RS_R Then k = 0
+    cboSisRs.CurrentSelection = k
+    EncherListaRosca k
+    chkAutoRs.Checked = Not (mP.Perfil = PERFIL_ROSCA And mP.Modo = 1)
+    If mP.Perfil = PERFIL_ROSCA And mP.Z >= 0 And mP.Z < NumRoscas(k) Then cboMedRs.CurrentSelection = mP.Z Else cboMedRs.CurrentSelection = 0
+    cboFimRs.CurrentSelection = IIf(mP.Perfil = PERFIL_ROSCA And mP.Canto = 1, 1, 0)
+    cboMaoRs.CurrentSelection = IIf(mP.Mao = 1, 1, 0)
+    cboReprRs.CurrentSelection = IIf(mP.Repr = 1, 1, 0)
+    chkChanRs.Checked = (mP.Chanfro <> 0)
+    chkLRs.Checked = (mP.L <= 0)
+    If mP.L > 0 Then numLRs.Value = mP.L * 0.001 Else numLRs.Value = 0.02
+    chkPassRs.Checked = (mP.Passante <> 0)
+    numAngRs.Value = mP.Angulo * Pi() / 180
     mPronto = True
+End Sub
+
+' Lista de medidas do sistema de rosca (só recarrega quando o sistema muda)
+Private Sub EncherListaRosca(ByVal sis As Long)
+    Dim k As Long, n As Long, itens() As String, v As Variant
+    If sis = mSisLista Then Exit Sub
+    n = NumRoscas(sis)
+    If n <= 0 Then Exit Sub
+    ReDim itens(n - 1)
+    For k = 0 To n - 1: itens(k) = TextoLista(sis, k): Next
+    v = itens
+    cboMedRs.Clear
+    cboMedRs.AddItems v
+    cboMedRs.CurrentSelection = 0
+    mSisLista = sis
 End Sub
 
 Private Function IndiceISO14(ByVal d As Double, ByVal serie As Long) As Long
@@ -875,6 +979,8 @@ Private Sub LerControles()
         If chkAutoGx.Checked Then mP.Modo = 0 Else mP.Modo = 1
     ElseIf mP.Perfil = PERFIL_CHAVETA Then
         If chkAutoCh.Checked Then mP.Modo = 0 Else mP.Modo = 1
+    ElseIf mP.Perfil = PERFIL_ROSCA Then
+        If chkAutoRs.Checked Then mP.Modo = 0 Else mP.Modo = 1
     Else
         If chkNorma.Checked Then mP.Modo = 0 Else mP.Modo = 1
     End If
@@ -940,7 +1046,30 @@ Private Sub LerControles()
             If chkLCh.Checked Then mP.L = 0 Else mP.L = Round(numLCh.Value * 1000, 4)
             If chkPassCh.Checked Then mP.Passante = 1 Else mP.Passante = 0
             mP.Angulo = Round(numAngCh.Value * 180 / Pi(), 4)
+        Case PERFIL_ROSCA
+            mP.Forma = cboSisRs.CurrentSelection: If mP.Forma < 0 Then mP.Forma = 0
+            EncherListaRosca mP.Forma
+            mP.Z = cboMedRs.CurrentSelection: If mP.Z < 0 Then mP.Z = 0
+            mP.Canto = cboFimRs.CurrentSelection: If mP.Canto < 0 Then mP.Canto = 0
+            mP.Mao = IIf(cboMaoRs.CurrentSelection = 1, 1, 0)
+            mP.Repr = IIf(cboReprRs.CurrentSelection = 1, 1, 0)
+            If chkChanRs.Checked Then mP.Chanfro = 1 Else mP.Chanfro = 0
+            If chkLRs.Checked Then mP.L = 0 Else mP.L = Round(numLRs.Value * 1000, 4)
+            If chkPassRs.Checked Then mP.Passante = 1 Else mP.Passante = 0
+            mP.Angulo = Round(numAngRs.Value * 180 / Pi(), 4)
     End Select
+End Sub
+
+' Aviso de medida ajustada ao padrão, na caixa de mensagem da janela
+Private Sub MostrarAviso(ByVal txt As String)
+    If txt = mAvisoAtual Then Exit Sub
+    On Error Resume Next
+    If txt = "" Then
+        swPage.SetMessage3 "", swMessageBoxHidden, swMessageBoxMaintainExpandState, ""
+    Else
+        swPage.SetMessage3 txt, swImportantMessageBox, swMessageBoxExpand, "Medida ajustada ao padrão"
+    End If
+    mAvisoAtual = txt
 End Sub
 
 '==============================================================================
@@ -973,6 +1102,7 @@ Private Sub Atualizar()
     Else
         Rastro "Atualizar: CalcularDeObjetos"
         msg = CalcularDeObjetos(face, ponta, plano, mP, g)
+        If mP.Perfil = PERFIL_ROSCA And msg = "" Then MostrarAviso g.Aviso Else MostrarAviso ""
         If msg <> "" Then
             lblInfo.Caption = "! " & msg
         Else
@@ -1017,6 +1147,9 @@ Private Sub Atualizar()
                 Case PERFIL_CHAVETA
                     If chkAutoCh.Checked Then numBCh.Value = g.BW: numTCh.Value = g.T1
                     If chkLCh.Checked And Not g.Passante Then numLCh.Value = g.L
+                Case PERFIL_ROSCA
+                    If chkAutoRs.Checked Then cboMedRs.CurrentSelection = g.RK
+                    If chkLRs.Checked And Not g.Passante Then numLRs.Value = g.L
             End Select
             If mP.Perfil <= PERFIL_DOIS_PLANOS Then
                 If chkNorma.Checked Then numS.Value = g.S
@@ -1071,6 +1204,7 @@ Private Sub MostrarGrupos()
     grpORing.Visible = (mP.Perfil = PERFIL_ORING)
     grpGaxeta.Visible = (mP.Perfil = PERFIL_GAXETA)
     grpChaveta.Visible = (mP.Perfil = PERFIL_CHAVETA)
+    grpRosca.Visible = (mP.Perfil = PERFIL_ROSCA)
     mPerfilVisivel = mP.Perfil
 End Sub
 
@@ -1078,7 +1212,7 @@ End Sub
 Private Sub MostrarFigura(ByVal cubo As Boolean)
     Dim nome As String, arq As String
     nome = "Fig_" & Choose(mP.Perfil + 1, "quadrado", "sextavado", "doisplanos", "chanfro", "raio", _
-                           "anel", "alivio", "centro", "iso14", "din5480", "din748", "oring", "gaxeta", "chaveta")
+                           "anel", "alivio", "centro", "iso14", "din5480", "din748", "oring", "gaxeta", "chaveta", "rosca")
     If mP.Perfil = PERFIL_CENTRO Or mP.Perfil = PERFIL_DIN748 Then cubo = False
     If cubo Then nome = nome & "_furo" Else nome = nome & "_eixo"
     If cubo And mP.Perfil <= PERFIL_SEXTAVADO And mP.Canto > 0 Then nome = nome & Choose(mP.Canto, "_raio", "_alivio")
@@ -1252,6 +1386,7 @@ Private Sub PropertyManagerPage2Handler9_OnNumberboxChanged(ByVal Id As Long, By
             Case ID_NUM_DIST_GX: chkDistGx.Checked = False
             Case ID_NUM_B_CH, ID_NUM_T_CH: chkAutoCh.Checked = False
             Case ID_NUM_L_CH: chkLCh.Checked = False
+            Case ID_NUM_L_RS: chkLRs.Checked = False
         End Select
         mPronto = True
     End If
@@ -1264,6 +1399,12 @@ Private Sub PropertyManagerPage2Handler9_OnComboboxSelectionChanged(ByVal Id As 
         mPronto = False
         chkRaioDin.Checked = True
         mPronto = True
+    End If
+    ' trocar o sistema de rosca volta à medida automática; escolher a medida passa a manual
+    If Id = ID_CBO_SIS_RS And mPronto Then
+        mPronto = False: chkAutoRs.Checked = True: mPronto = True
+    ElseIf Id = ID_CBO_MED_RS And mPronto Then
+        mPronto = False: chkAutoRs.Checked = False: mPronto = True
     End If
     ' escolher uma linha da tabela passa para a escolha manual
     If (Id = ID_CBO_ALIVIO Or Id = ID_CBO_CENTRO Or Id = ID_CBO_ISO14 Or Id = ID_CBO_MODULO Or Id = ID_CBO_DIN748 _
@@ -1322,9 +1463,9 @@ Private Sub AbrirAjuda()
     End If
     k = cboPerfil.CurrentSelection
     If k < 0 Then k = mP.Perfil
-    If k >= 0 And k <= PERFIL_CHAVETA Then
+    If k >= 0 And k <= PERFIL_ROSCA Then
         ancora = Choose(k + 1, "quadrado", "sextavado", "doisplanos", "chanfro", "raio", "anel", "alivio", _
-                        "centro", "iso14", "din5480", "din748", "oring", "gaxeta", "chaveta")
+                        "centro", "iso14", "din5480", "din748", "oring", "gaxeta", "chaveta", "rosca")
     Else
         ancora = "uso"
     End If
